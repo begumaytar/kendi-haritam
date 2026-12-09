@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"> <!-- Türkçe harfleri düzgün yazsın diye kullanılıyormuş ğ falan için -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- https://www.w3schools.com/html/html_responsive.asp bu kodu burdan buldum telefonda da düzgün gözükebilsin diye -->
+  <!-- https://www.w3schools.com/ Kullandığım çoğu kodu burdan buldum işe yarar bilgileri var -->
+
   <title>Güvenli Yol Navigasyonu</title>                                     
- 
+
+  <!-- Kütüphaneyi indirmeden gelmesini sağladım ki telefonda falan da açabilelim -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -13,21 +16,28 @@
   <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
 
   <style>
+    /* https://blog.r10.net/ipucu/en-populer-ve-en-iyi-20-html-yazi-tipleri?ysclid=mv01ycr6rz666856484 */
+    /* https://www.w3schools.com/css/css_margin.asp margin ve padding burdan buldum ilk eklediğimde arada bir boşluk oldu */
     body, html { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     #map { height: 100%; width: 100%;  }
     
     .msj {
+      /* https://www.w3schools.com/tools/tool_css_transform.php */
+      /* https://www.w3schools.com/css/css_z-index.asp önde dursun diye */
+      /* Hatırlatma derste hoca # özel anlamında . ise class anlamında kullandırtmıştı o yüzden öyle düşündüm */
       position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
-      background: white; padding: 12px 25px; border-radius: 30px; 
+      background: white; padding: 12px 25px; border-radius: 30px; /* border-radius köşeleri yuvarlağımsı yaptı hoş durdu */
       box-shadow: 0 8px 20px rgba(0,0,0,0.15); z-index: 1000;    
       font-size: 14px; font-weight: 600; text-align: center; color: #333;
     }
 
+    /* haritada dokunduğun dükkanın bilgi kutucuğunun içinde yazan hedef belirle kısmı */
     .btn-rota {
       margin-top: 8px; padding: 8px 12px; background: #007bff; color: white;
       border: none; border-radius: 8px; cursor: pointer;
       font-size: 13px; font-weight: bold; width: 100%; transition: 0.2s;
     }
+    /* bunu ai önerdi burayı seçin üzerine mouse geldiğinde rengi koyulaşıyormuş güzel dursun diye */
     .btn-rota:hover { background: #0056b3; transform: scale(1.02); }
 
     /* YENİ ŞATAFATLI ARAMA ÇUBUĞU TASARIMI */
@@ -68,9 +78,144 @@
     }
     
     .leaflet-routing-container { display: none !important; }
+
+    /* SAĞ ÜST KULLANICI MENÜSÜ */
+    .hesap-alani {
+      position: absolute; top: 15px; right: 15px; z-index: 1200;
+    }
+    .hesap-ikon {
+      border: 0; border-radius: 24px; padding: 10px 15px;
+      background: #fff; color: #174b43; cursor: pointer;
+      box-shadow: 0 5px 16px rgba(0,0,0,.18);
+      font-size: 13px; font-weight: 700;
+    }
+    .hesap-ikon:hover { background: #edf7f0; }
+    .hesap-menusu {
+      display: none; position: absolute; right: 0; top: 48px;
+      width: 190px; padding: 7px; background: #fff;
+      border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,.2);
+    }
+    .hesap-menusu.acik { display: block; }
+    .hesap-menusu button {
+      width: 100%; border: 0; background: transparent;
+      padding: 12px; text-align: left; border-radius: 8px;
+      color: #26332d; cursor: pointer; font-size: 14px;
+    }
+    .hesap-menusu button:hover { background: #edf7f0; color: #216c55; }
+
+    /* OTURUM AÇ / KAYIT PENCERESİ */
+    .auth-kaplama {
+      display: none; position: fixed; inset: 0; z-index: 2500;
+      align-items: center; justify-content: center; padding: 18px;
+      box-sizing: border-box; background: rgba(8,25,29,.58);
+      backdrop-filter: blur(3px);
+    }
+    .auth-kaplama.acik { display: flex; }
+    .auth-kart {
+      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+      box-sizing: border-box; position: relative; background: #fff;
+      border-radius: 20px; padding: 28px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.28);
+    }
+    .auth-kapat {
+      position: absolute; top: 12px; right: 15px; border: 0;
+      background: transparent; color: #68736d; font-size: 25px;
+      cursor: pointer; line-height: 1;
+    }
+    .auth-logo {
+      width: 55px; height: 55px; margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 17px; background: #e5f4eb; font-size: 28px;
+    }
+    .auth-kart h2 { margin: 0 0 7px; text-align: center; color: #174b43; font-size: 24px; }
+    .auth-aciklama { margin: 0 0 20px; text-align: center; color: #77817b; font-size: 13px; line-height: 1.5; }
+    .auth-sekmeler { display: flex; gap: 5px; padding: 5px; margin-bottom: 19px; background: #f0f3f2; border-radius: 10px; }
+    .auth-sekmeler button {
+      flex: 1; border: 0; padding: 11px 8px; border-radius: 8px;
+      background: transparent; color: #59635f; font-weight: 700; cursor: pointer;
+    }
+    .auth-sekmeler button.aktif { background: #216c55; color: #fff; }
+    .auth-form .auth-alan { margin-bottom: 14px; }
+    .auth-form label { display: block; margin-bottom: 7px; color: #374151; font-size: 13px; font-weight: 650; }
+    .auth-form input {
+      width: 100%; box-sizing: border-box; padding: 12px 13px;
+      border: 1px solid #d7dfda; border-radius: 9px; outline: none; font-size: 14px;
+    }
+    .auth-form input:focus { border-color: #27805f; box-shadow: 0 0 0 3px rgba(39,128,95,.12); }
+    .auth-gonder {
+      width: 100%; border: 0; border-radius: 9px; padding: 13px;
+      color: #fff; background: #216c55; font-size: 14px;
+      font-weight: 700; cursor: pointer;
+    }
+    .auth-gonder:hover { background: #174b43; }
+    .auth-not { margin: 15px 0 0; color: #929a95; font-size: 11px; text-align: center; line-height: 1.5; }
+    .auth-gizli { display: none !important; }
+
+    @media (max-width: 520px) {
+      .hesap-ikon { padding: 9px 12px; }
+      .auth-kart { padding: 25px 21px; }
+      .arama-kapsayici { width: min(280px, calc(100% - 60px)); }
+    }
+
   </style> 
 </head>
 <body>
+
+  <!-- Sayfa ilk açıldığında harita görünür; kullanıcı misafir olarak gezebilir. -->
+  <div class="hesap-alani">
+    <button type="button" class="hesap-ikon" id="hesap-ikon" aria-label="Kullanıcı menüsünü aç" aria-expanded="false" onclick="hesapMenusuDegistir()">
+      <span aria-hidden="true">👤</span> Oturum Aç
+    </button>
+    <div class="hesap-menusu" id="hesap-menusu">
+      <button type="button" onclick="authPenceresiniAc('giris')">Oturum Aç</button>
+      <button type="button" onclick="authPenceresiniAc('kayit')">Kaydol</button>
+    </div>
+  </div>
+
+  <div class="auth-kaplama" id="auth-kaplama" onclick="disariTiklandi(event)">
+    <section class="auth-kart" role="dialog" aria-modal="true" aria-labelledby="auth-baslik">
+      <button type="button" class="auth-kapat" aria-label="Kapat" onclick="authPenceresiniKapat()">×</button>
+      <div class="auth-logo">🛡️</div>
+      <h2 id="auth-baslik">Güvenli Yollar</h2>
+      <p class="auth-aciklama">Yol değerlendirmelerine katılmak ve katkıda bulunmak için hesabınıza giriş yapın.</p>
+
+      <div class="auth-sekmeler">
+        <button type="button" id="auth-giris-sekme" class="aktif" onclick="authSekmesi('giris')">Oturum Aç</button>
+        <button type="button" id="auth-kayit-sekme" onclick="authSekmesi('kayit')">Kaydol</button>
+      </div>
+
+      <form id="auth-giris-formu" class="auth-form">
+        <div class="auth-alan">
+          <label for="auth-giris-email">E-posta</label>
+          <input id="auth-giris-email" type="email" autocomplete="email" placeholder="E-posta adresiniz" required>
+        </div>
+        <div class="auth-alan">
+          <label for="auth-giris-sifre">Şifre</label>
+          <input id="auth-giris-sifre" type="password" autocomplete="current-password" placeholder="Şifreniz" required>
+        </div>
+        <button type="submit" class="auth-gonder">Oturum Aç</button>
+      </form>
+
+      <form id="auth-kayit-formu" class="auth-form auth-gizli">
+        <div class="auth-alan">
+          <label for="auth-kayit-ad">Ad Soyad</label>
+          <input id="auth-kayit-ad" type="text" autocomplete="name" placeholder="Adınız ve soyadınız" required>
+        </div>
+        <div class="auth-alan">
+          <label for="auth-kayit-email">E-posta</label>
+          <input id="auth-kayit-email" type="email" autocomplete="email" placeholder="E-posta adresiniz" required>
+        </div>
+        <div class="auth-alan">
+          <label for="auth-kayit-sifre">Şifre</label>
+          <input id="auth-kayit-sifre" type="password" autocomplete="new-password" minlength="6" placeholder="En az 6 karakter" required>
+        </div>
+        <button type="submit" class="auth-gonder">Hesap Oluştur</button>
+      </form>
+
+      <p class="auth-not">Haritayı misafir olarak kullanmaya devam edebilirsiniz. Puanlama ve yorum gönderme özellikleri üyelere açık olacaktır.</p>
+    </section>
+  </div>
+
 
   <div class="arama-kapsayici">
     <input type="text" id="arama-input" placeholder="İş yeri ara (Örn: Kafka)..." autocomplete="off">
@@ -82,7 +227,62 @@
   <div id="map"></div>
 
   <script>
-    // Zoom kontrollerini varsayılan olarak kapattık (zoomControl: false)
+
+    // Kullanıcı menüsü: Harita ilk açılışta misafir kullanımına açıktır.
+    function hesapMenusuDegistir() {
+      const menu = document.getElementById('hesap-menusu');
+      const buton = document.getElementById('hesap-ikon');
+      const acik = menu.classList.toggle('acik');
+      buton.setAttribute('aria-expanded', acik ? 'true' : 'false');
+    }
+
+    function authPenceresiniAc(tur) {
+      document.getElementById('hesap-menusu').classList.remove('acik');
+      document.getElementById('hesap-ikon').setAttribute('aria-expanded', 'false');
+      document.getElementById('auth-kaplama').classList.add('acik');
+      authSekmesi(tur);
+    }
+
+    function authPenceresiniKapat() {
+      document.getElementById('auth-kaplama').classList.remove('acik');
+    }
+
+    function authSekmesi(tur) {
+      const girisMi = tur === 'giris';
+      document.getElementById('auth-giris-formu').classList.toggle('auth-gizli', !girisMi);
+      document.getElementById('auth-kayit-formu').classList.toggle('auth-gizli', girisMi);
+      document.getElementById('auth-giris-sekme').classList.toggle('aktif', girisMi);
+      document.getElementById('auth-kayit-sekme').classList.toggle('aktif', !girisMi);
+      document.getElementById('auth-baslik').textContent = girisMi ? 'Tekrar Hoş Geldiniz' : 'Hesap Oluştur';
+    }
+
+    function disariTiklandi(event) {
+      if (event.target.id === 'auth-kaplama') authPenceresiniKapat();
+    }
+
+    // Supabase bağlantısı eklendiğinde bu iki formun submit işlemleri
+    // gerçek signInWithPassword ve signUp çağrılarıyla değiştirilecek.
+    document.getElementById('auth-giris-formu').addEventListener('submit', function(event) {
+      event.preventDefault();
+      alert('Giriş arayüzü hazır. Supabase kimlik doğrulaması henüz bu forma bağlanmadı.');
+    });
+
+    document.getElementById('auth-kayit-formu').addEventListener('submit', function(event) {
+      event.preventDefault();
+      alert('Kayıt arayüzü hazır. Supabase hesap oluşturma işlemi henüz bağlanmadı.');
+    });
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        authPenceresiniKapat();
+        document.getElementById('hesap-menusu').classList.remove('acik');
+        document.getElementById('hesap-ikon').setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Denizli forum çamlık - PAÜ odaklı harita açılışı
+    // https://leafletjs.com/ buraların bilgilerini değiştirdim
+    // const map değişken, Zoom kontrollerini varsayılan olarak kapattık (zoomControl: false)
     const map = L.map('map', { zoomControl: false }).setView([37.7500, 29.0950], 14);
 
     // Zoom kontrolünü sağ alta ekliyoruz
@@ -93,11 +293,13 @@
       attribution: '&copy; OpenStreetMap France | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
+    // Yollar dükkan noktalarının altında kalsın, dükkanlara rahat tıklansın diye özel alt katman
     map.createPane('yollarKatmani');
     map.getPane('yollarKatmani').style.zIndex = 350;
 
     let kulkonum = null;
     let gidilecek = null;  
+    // let koymamın sebebi değerini değiştirebildiğim bir değişken olduğu için kod bunlarsız önceki koyduğum işareti silmiyordu yer seçerken mesela
     let rotaKontrol = null; 
     let yerlerListesi = []; 
     let guncelEnlem = null;
@@ -117,6 +319,8 @@
       return R * c; // KM cinsinden sonuç
     }
 
+    //Canlı Konum Alma
+    //https://htmldersleri.org/index.php?getir=html5_geolocation&ID=39 alttaki kod html kendisinden bu sitenin yardımı ile aldım konumu
     if (navigator.geolocation) {
       navigator.geolocation.watchPosition((pos) => {
         guncelEnlem = pos.coords.latitude;
@@ -125,19 +329,21 @@
         if (!kulkonum) {
           kulkonum = L.marker([guncelEnlem, guncelBoylam]).addTo(map).bindPopup("<b>Şu Anki Konumunuz</b>").openPopup();
           map.setView([guncelEnlem, guncelBoylam], 15);
-          document.getElementById('msj').innerText = "Konum bulundu! Arama yapın veya haritaya dokunun.";
+          document.getElementById('msj').innerText = "Konumunuz bulundu! Arama yapın veya haritadan gitmek istediğiniz yere dokunun.";
         } else {
           kulkonum.setLatLng([guncelEnlem, guncelBoylam]);
         }
+        // error aldığında çıkan
       }, (err) => {
         document.getElementById('msj').innerText = "Konumunuzu vermediniz, harita serbest modda.";
       }, { enableHighAccuracy: true });
     }
 
+    // Hedef seçildiğinde eskiyi silip yenisini koyan fonksiyon
     function hedefBelirle(lat, lng, isim = "Hedef Noktası") {
       if (gidilecek) map.removeLayer(gidilecek);
       gidilecek = L.marker([lat, lng]).addTo(map).bindPopup(`<b>${isim}</b>`).openPopup();
-      document.getElementById('msj').innerText = `Hedef: ${isim}`;
+      document.getElementById('msj').innerText = `Hedef seçildi: ${isim}`;
 
       if (kulkonum) {
         let baslangic = kulkonum.getLatLng();
@@ -162,70 +368,135 @@
       }
     }
 
+    //Haritaya Tıklayınca Hedef Koyma
     map.on('click', function(e) {
       hedefBelirle(e.latlng.lat, e.latlng.lng, `Seçilen Nokta`);
     });
 
+    // 'yollar.json' dosyasını okuyup haritaya çizgi olarak basan kısım
     fetch('yollar.json')
-      .then(response => response.json())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Yollar dosyası okunamadı");
+        }
+        return response.json();
+      })
       .then(yolListesi => {
         yolListesi.forEach(yol => {
           const anaCaddeMi = (yol.tur === "Ana Cadde");
+
+          // Ana cadde ise kalın ve turuncu/mavi, ara cadde ise ince ve gri çiz
           const cizgi = L.polyline(yol.koordinatlar, {
-            pane: 'yollarKatmani',
-            color: anaCaddeMi ? '#ff7800' : '#888888',
-            weight: anaCaddeMi ? 5 : 2,
+            pane: 'yollarKatmani', // Çizgileri dükkanların altında tutar
+            color: anaCaddeMi ? '#ff7800' : '#888888', // Ana cadde: Turuncu, Ara cadde: Gri
+            weight: anaCaddeMi ? 5 : 2,                 // Ana cadde daha kalın
             opacity: anaCaddeMi ? 0.8 : 0.5
           }).addTo(map);
+
+          // Caddeye tıklandığında adı ve türü çıksın
           cizgi.bindPopup(`<b>${yol.isim}</b><br><span style="color:#666;">Tür: ${yol.tur}</span>`);
         });
-      }).catch(e => console.log(e));
+      })
+      .catch(hata => {
+        console.error("Yollar yüklenirken hata:", hata);
+      });
 
+    // 'yerler.json' dosyasını okuyan kısım bu
+    // .then amacı sırasıyla yapması için burda aiden yardım aldım
     fetch('yerler.json')
-      .then(response => response.json())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("JSON dosyası okunamadı: " + response.statusText);
+        }
+        return response.json();
+      })
       .then(veriler => {
         yerlerListesi = veriler; 
 
         veriler.forEach(yer => {
+          
+          // O an açıksa yeşil kapalıysa kırmızı ---
+          // Varsayılan renk her zaman Kırmızıdır (Risk almamak için)
           let renkKodu = '#dc3545'; 
+
+          // Cihazın o anki saatini al (Örn: 14:30 -> 14.5)
           const suAn = new Date();
           const suAnSaat = suAn.getHours() + (suAn.getMinutes() / 60);
+          // zaman değişkeni
 
+          // --- HEM GERÇEK HEM DE TAHMİNİ SAATLERİ CANLI HESAPLAR ---
           if (yer.acilis_saatleri && yer.acilis_saatleri !== "Belirtilmemiş") {
             let saatMetni = yer.acilis_saatleri.toLowerCase();
-            if (saatMetni.includes("24/7") || saatMetni.includes("24 saat")) {
-              renkKodu = '#28a745';
+            
+            if (saatMetni.includes("24/7") || saatMetni.includes("24 saat") || saatMetni.includes("24 hours")) {
+              renkKodu = '#28a745'; // 24 saat açıksa kesin yeşil
             } else {
+              // saatleri karşılaştırabileceğimiz bir hale çeviriyor
               const saatSablonu = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/;
-              const es = saatMetni.match(saatSablonu);
-              if (es) {
-                let acilis = parseInt(es[1], 10) + (parseInt(es[2], 10) / 60);
-                let kapanis = parseInt(es[3], 10) + (parseInt(es[4], 10) / 60);
-                let suAnAcik = (kapanis < acilis) ? (suAnSaat >= acilis || suAnSaat <= kapanis) : (suAnSaat >= acilis && suAnSaat <= kapanis);
+              const eslesme = saatMetni.match(saatSablonu);
+
+              if (eslesme) {
+                let acilis = parseInt(eslesme[1], 10) + (parseInt(eslesme[2], 10) / 60);
+                let kapanis = parseInt(eslesme[3], 10) + (parseInt(eslesme[4], 10) / 60);
+                let suAnAcik = false;
+                
+                if (kapanis < acilis) { // Geceyi geçen mesai (Örn: 20:00 - 06:00)
+                  suAnAcik = (suAnSaat >= acilis || suAnSaat <= kapanis);
+                } else { // Normal mesai
+                  suAnAcik = (suAnSaat >= acilis && suAnSaat <= kapanis);
+                }
+
+                // açık mı kapalı mı
+                // O an açıksa yeşil, kapalıysa kırmızı
                 renkKodu = suAnAcik ? '#28a745' : '#dc3545';
               }
             }
           } 
+          // -----------------------------------------------------------
 
+          // Harita üzerindeki renkli daireyi bu çizer
           const nokta = L.circleMarker([yer.lat, yer.lon], {
-            radius: 12, color: '#ffffff', fillColor: renkKodu, fillOpacity: 0.85, weight: 2
+            radius: 12,
+            color: '#ffffff', // Dış çizgi beyaz belirgin olsun diye
+            fillColor: renkKodu,
+            fillOpacity: 0.85,
+            weight: 2
           }).addTo(map);
-          nokta.on('click', function(e) { L.DomEvent.stopPropagation(e); });
 
+          nokta.on('click', function(e) { 
+            L.DomEvent.stopPropagation(e); 
+          });
+
+          // Eğer telefon veya web sitesi varsa HTML koduna ekle, yoksa boş kalsın
           let ekBilgiler = "";
-          if (yer.telefon) ekBilgiler += `<br><span style="color: #666;">Tel:</span> <a href="tel:${yer.telefon}">${yer.telefon}</a>`;
-          
-          nokta.bindPopup(`
+          if (yer.telefon) {
+            ekBilgiler += `<br><span style="color: #666;">Tel:</span> <a href="tel:${yer.telefon}" style="text-decoration: none; color: #007bff; font-weight: bold;">${yer.telefon}</a>`;
+          }
+          if (yer.websitesi) {
+            ekBilgiler += `<br><span style="color: #666;">Site:</span> <a href="${yer.websitesi}" target="_blank" style="text-decoration: none; color: #007bff; font-weight: bold;">Ziyaret Et</a>`;
+          }
+
+          let saatDurumMetni = yer.saat_durumu ? `<br><span style="color: #888; font-size: 11px;">Durum: ${yer.saat_durumu}</span>` : "";
+
+          // Yere tıklandığında açılan bilgi penceresi
+          const mekan = `
             <div style="font-size: 13px; min-width: 170px;">
               <strong style="font-size: 14px;">${yer.isim}</strong><br>
               <span style="color: #666;">Kategori:</span> ${yer.kategori}<br>
-              <span style="color: #666;">Saat:</span> ${yer.acilis_saatleri}<br>
-              ${ekBilgiler} <br>
-              <button class="btn-rota" onclick="hedefBelirle(${yer.lat}, ${yer.lon}, '${yer.isim.replace(/'/g, "\\'")}')">Burayı Hedef Seç</button>
+              <span style="color: #666;">Çalışma Saati:</span> ${yer.acilis_saatleri}
+              ${saatDurumMetni}<br>
+              ${ekBilgiler} <br><br>
+              <button class="btn-rota" onclick="hedefBelirle(${yer.lat}, ${yer.lon}, '${yer.isim.replace(/'/g, "\\'")}')">
+                Burayı Hedef Seç
+              </button>
             </div>
-          `);
+          `;
+          nokta.bindPopup(mekan);
         });
-      }).catch(e => console.log(e));
+      })
+      .catch(hata => {
+        console.error("Veri yüklenirken hata oluştu:", hata);
+      });
 
     const aramaInput = document.getElementById('arama-input');
     const aramaSonuclari = document.getElementById('arama-sonuclari');
