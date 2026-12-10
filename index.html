@@ -161,7 +161,7 @@
 
   <!-- Sağ üstteki Oturum Aç butonu. Tıklanınca altındaki menüyü açar. -->
   <div class="hesap-alani">
-    <button class="hesap-ikon" type="button"
+    <button class="hesap-ikon" id="hesap-ikon" type="button"
       onclick="menuAcKapat()">Oturum Aç</button>
 
     <!-- Bu menü JavaScript ile açılıp kapatılır. -->
@@ -175,7 +175,7 @@
   <div class="auth-kutu" id="giris-formu">
     <h3>Oturum Aç</h3>
 
-    <form onsubmit="return girisKontrol()">
+    <form onsubmit="return girisKontrol(event)">
       <!-- type=email girilen bilginin e-posta biçiminde olmasını kontrol eder. -->
       <label>E-posta:</label>
       <input type="email" id="giris-email" placeholder="E-posta adresiniz" required>
@@ -194,7 +194,7 @@
   <div class="auth-kutu" id="kayit-formu">
     <h3>Hesap Oluştur</h3>
 
-    <form onsubmit="return kayitKontrol()">
+    <form onsubmit="return kayitKontrol(event)">
       <label>Ad Soyad:</label>
       <input type="text" id="kayit-ad" placeholder="Adınız Soyadınız" required>
 
@@ -220,7 +220,31 @@
   <div class="msj" id="msj">Konumunuz bulunuyor...</div>
   <div id="map"></div>
 
+  <!-- Supabase JavaScript kütüphanesi: giriş ve kayıt işlemleri için -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
+
+    // SUPABASE BAĞLANTISI
+    // Supabase Dashboard > Project Settings > API bölümünden bilgileri alın.
+    // Project URL ve Publishable Key değerlerini tırnakların arasına yapıştırın.
+    const SUPABASE_URL = "BURAYA_PROJECT_URL";
+    const SUPABASE_PUBLISHABLE_KEY = "BURAYA_PUBLISHABLE_KEY";
+
+    // Supabase bilgileri henüz girilmemiş olsa bile haritanın açılmasını engellemez.
+    // Bilgiler girildiğinde bağlantı otomatik olarak hazırlanır.
+    let supabaseClient = null;
+
+    if (
+      window.supabase &&
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_PUBLISHABLE_KEY !== "BURAYA_PUBLISHABLE_KEY"
+    ) {
+      supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+      );
+    }
 
     // MENÜYÜ AÇIP KAPATMA
     function menuAcKapat() {
@@ -260,19 +284,67 @@
     }
 
     // GİRİŞ FORMU GÖNDERİLDİĞİNDE ÇALIŞIR
-    function girisKontrol() {
-      // Şimdilik sadece örnek mesaj gösteriyoruz.
-      // Supabase bağlantısı yapılınca gerçek kullanıcı girişi burada eklenecek.
-      alert("Giriş formu çalışıyor. Supabase bağlantısı henüz yapılmadı.");
+    async function girisKontrol(event) {
+      event.preventDefault();
 
-      // false: Formun sayfayı yenileyerek gönderilmesini şimdilik engeller.
+      const email = document.getElementById("giris-email").value.trim();
+      const sifre = document.getElementById("giris-sifre").value;
+
+      const { data, error } = if (!supabaseClient) {
+        alert("Supabase bağlantısı hazır değil. Project URL ve Publishable Key bilgilerini kontrol edin.");
+        return false;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: sifre
+      });
+
+      if (error) {
+        alert("Giriş yapılamadı: " + error.message);
+      } else {
+        alert("Başarıyla giriş yaptınız!");
+        formKapat();
+        document.getElementById("hesap-ikon").innerText = "Hesabım";
+      }
+
       return false;
     }
 
     // KAYIT FORMU GÖNDERİLDİĞİNDE ÇALIŞIR
-    function kayitKontrol() {
-      // Şimdilik kayıt bilgilerini veritabanına kaydetmiyoruz.
-      alert("Kayıt formu çalışıyor. Supabase bağlantısı henüz yapılmadı.");
+    async function kayitKontrol(event) {
+      event.preventDefault();
+
+      const ad = document.getElementById("kayit-ad").value.trim();
+      const email = document.getElementById("kayit-email").value.trim();
+      const sifre = document.getElementById("kayit-sifre").value;
+
+      const { data, error } = if (!supabaseClient) {
+        alert("Supabase bağlantısı hazır değil. Project URL ve Publishable Key bilgilerini kontrol edin.");
+        return false;
+      }
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: sifre,
+        options: {
+          data: {
+            full_name: ad
+          }
+        }
+      });
+
+      if (error) {
+        alert("Kayıt yapılamadı: " + error.message);
+      } else if (data.session) {
+        alert("Hesabınız oluşturuldu ve giriş yaptınız!");
+        formKapat();
+        document.getElementById("hesap-ikon").innerText = "Hesabım";
+      } else {
+        alert("Kayıt başarılı! E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
+        formKapat();
+      }
+
       return false;
     }
 
