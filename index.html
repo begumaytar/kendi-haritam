@@ -79,106 +79,77 @@
     
     .leaflet-routing-container { display: none !important; }
 
-    /* SAĞ ÜST KULLANICI MENÜSÜ */
-    /* Kullanıcı butonunu haritanın sağ üst köşesine yerleştiren kapsayıcı. */
+    /* BASİT OTURUM AÇ / KAYDOL TASARIMI
+       Örnek: https://www.w3schools.com/howto/howto_css_login_form.asp */
     .hesap-alani {
-      position: absolute; top: 15px; right: 15px; z-index: 1200;
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 1200;
     }
-    /* Sağ üstte görünen Oturum Aç butonunun tasarımı. */
-    .hesap-ikon {
-      border: 0; border-radius: 24px; padding: 10px 15px;
-      background: #fff; color: #174b43; cursor: pointer;
-      box-shadow: 0 5px 16px rgba(0,0,0,.18);
-      font-size: 13px; font-weight: 700;
-    }
-    /* Fare butonun üzerine geldiğinde arka plan rengini değiştirir. */
-    .hesap-ikon:hover { background: #edf7f0; }
-    /* Oturum Aç ve Kaydol seçeneklerini içeren açılır menü. display:none başlangıçta gizler. */
-    .hesap-menusu {
-      display: none; position: absolute; right: 0; top: 48px;
-      width: 190px; padding: 7px; background: #fff;
-      border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,.2);
-    }
-    /* JavaScript 'acik' sınıfını eklediğinde menü görünür olur. */
-    .hesap-menusu.acik { display: block; }
-    /* Açılır menünün içindeki iki seçeneğin ortak görünümü. */
-    .hesap-menusu button {
-      width: 100%; border: 0; background: transparent;
-      padding: 12px; text-align: left; border-radius: 8px;
-      color: #26332d; cursor: pointer; font-size: 14px;
-    }
-    /* Menü seçeneklerinin üzerine gelindiğinde renk değiştirir. */
-    .hesap-menusu button:hover { background: #edf7f0; color: #216c55; }
 
-    /* OTURUM AÇ / KAYIT PENCERESİ */
-    /* Giriş/kayıt penceresinin arkasındaki tüm ekranı kaplayan yarı saydam katman. */
-    .auth-kaplama {
-      display: none; position: fixed; inset: 0; z-index: 2500;
-      align-items: center; justify-content: center; padding: 18px;
-      box-sizing: border-box; background: rgba(8,25,29,.58);
-      backdrop-filter: blur(3px);
+    .hesap-ikon {
+      padding: 10px 15px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
     }
-    /* JavaScript 'acik' sınıfını ekleyince kaplama flex olarak görünür ve kartı ortalar. */
-    .auth-kaplama.acik { display: flex; }
-    /* Giriş ve kayıt alanlarının bulunduğu beyaz pencere/kart. */
-    .auth-kart {
-      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
-      box-sizing: border-box; position: relative; background: #fff;
-      border-radius: 20px; padding: 28px;
-      box-shadow: 0 18px 55px rgba(0,0,0,.28);
+
+    /* Menü başlangıçta gizlidir. JavaScript ile display:block yapılır. */
+    .hesap-menusu {
+      display: none;
+      background: white;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
     }
-    /* Kartın sağ üst köşesindeki X kapatma butonu. */
-    .auth-kapat {
-      position: absolute; top: 12px; right: 15px; border: 0;
-      background: transparent; color: #68736d; font-size: 25px;
-      cursor: pointer; line-height: 1;
+
+    .hesap-menusu button {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      margin: 3px 0;
+      cursor: pointer;
     }
-    /* Kartın üstündeki kalkan simgesinin kutusu. */
-    .auth-logo {
-      width: 55px; height: 55px; margin: 0 auto 12px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 17px; background: #e5f4eb; font-size: 28px;
+
+    /* Giriş/kayıt kutusu. İlk başta görünmez. */
+    .auth-kutu {
+      display: none;
+      position: absolute;
+      top: 65px;
+      right: 15px;
+      z-index: 1300;
+      width: 260px;
+      padding: 18px;
+      background: white;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.2);
     }
-    /* Giriş/kayıt penceresinin başlık görünümü. */
-    .auth-kart h2 { margin: 0 0 7px; text-align: center; color: #174b43; font-size: 24px; }
-    /* Başlığın altındaki kısa açıklama yazısı. */
-    .auth-aciklama { margin: 0 0 20px; text-align: center; color: #77817b; font-size: 13px; line-height: 1.5; }
-    /* Oturum Aç ve Kaydol sekmelerini yan yana tutan alan. */
-    .auth-sekmeler { display: flex; gap: 5px; padding: 5px; margin-bottom: 19px; background: #f0f3f2; border-radius: 10px; }
-    /* İki sekme butonunun ortak tasarımı. */
-    .auth-sekmeler button {
-      flex: 1; border: 0; padding: 11px 8px; border-radius: 8px;
-      background: transparent; color: #59635f; font-weight: 700; cursor: pointer;
+
+    .auth-kutu input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px;
+      margin: 5px 0 12px;
     }
-    /* O anda seçili olan sekmeyi yeşil gösterir. */
-    .auth-sekmeler button.aktif { background: #216c55; color: #fff; }
-    /* Formdaki her etiket ve giriş kutusu grubu arasında boşluk bırakır. */
-    .auth-form .auth-alan { margin-bottom: 14px; }
-    /* E-posta, şifre ve ad-soyad alanlarının başlıkları. */
-    .auth-form label { display: block; margin-bottom: 7px; color: #374151; font-size: 13px; font-weight: 650; }
-    /* Formların içindeki yazı/e-posta/şifre kutularının görünümü. */
-    .auth-form input {
-      width: 100%; box-sizing: border-box; padding: 12px 13px;
-      border: 1px solid #d7dfda; border-radius: 9px; outline: none; font-size: 14px;
+
+    .auth-kutu button {
+      padding: 8px 12px;
+      margin: 4px 2px 4px 0;
+      cursor: pointer;
     }
-    /* Kullanıcı bir giriş kutusuna tıkladığında kenarlığı vurgular. */
-    .auth-form input:focus { border-color: #27805f; box-shadow: 0 0 0 3px rgba(39,128,95,.12); }
-    /* Giriş ve Hesap Oluştur form gönderme butonlarının tasarımı. */
-    .auth-gonder {
-      width: 100%; border: 0; border-radius: 9px; padding: 13px;
-      color: #fff; background: #216c55; font-size: 14px;
-      font-weight: 700; cursor: pointer;
+
+    .auth-kutu label {
+      display: block;
+      margin-top: 5px;
     }
-    /* Form butonunun üzerine gelindiğinde rengi koyulaştırır. */
-    .auth-gonder:hover { background: #174b43; }
-    /* Formların altındaki misafir kullanımını açıklayan küçük yazı. */
-    .auth-not { margin: 15px 0 0; color: #929a95; font-size: 11px; text-align: center; line-height: 1.5; }
-    /* Bu sınıf ekli olan form veya alan görünmez. JavaScript sınıfı kaldırınca görünür. */
-    .auth-gizli { display: none !important; }
 
     @media (max-width: 520px) {
       .hesap-ikon { padding: 9px 12px; }
-      .auth-kart { padding: 25px 21px; }
+      .auth-kutu { width: calc(100% - 30px); right: 15px; }
       .arama-kapsayici { width: min(280px, calc(100% - 60px)); }
     }
 
@@ -186,72 +157,59 @@
 </head>
 <body>
 
-  <!-- Sayfa ilk açıldığında harita görünür; kullanıcı misafir olarak gezebilir. -->
-  <!-- Sağ üstteki kullanıcı butonu ve açılır seçenekler. -->
+  <!-- Sayfa açılınca harita görünür; kullanıcı giriş yapmadan da haritayı inceleyebilir. -->
+
+  <!-- Sağ üstteki Oturum Aç butonu. Tıklanınca altındaki menüyü açar. -->
   <div class="hesap-alani">
-    <!-- Bu buton menüyü açıp kapatır; type=button form gönderimi yapmasını önler. -->
-    <button type="button" class="hesap-ikon" id="hesap-ikon" aria-label="Kullanıcı menüsünü aç" aria-expanded="false" onclick="hesapMenusuDegistir()">
-      <span aria-hidden="true">👤</span> Oturum Aç
-    </button>
-    <!-- Başlangıçta CSS ile gizlenen Oturum Aç / Kaydol menüsü. -->
+    <button class="hesap-ikon" type="button"
+      onclick="menuAcKapat()">Oturum Aç</button>
+
+    <!-- Bu menü JavaScript ile açılıp kapatılır. -->
     <div class="hesap-menusu" id="hesap-menusu">
-      <!-- Tıklanınca giriş sekmesini açar. -->
-      <button type="button" onclick="authPenceresiniAc('giris')">Oturum Aç</button>
-      <!-- Tıklanınca kayıt sekmesini açar. -->
-      <button type="button" onclick="authPenceresiniAc('kayit')">Kaydol</button>
+      <button type="button" onclick="formAc('giris')">Oturum Aç</button>
+      <button type="button" onclick="formAc('kayit')">Kaydol</button>
     </div>
   </div>
 
-  <!-- Giriş/kayıt penceresinin ekranı kaplayan dış katmanı. İlk açılışta gizlidir. -->
-  <div class="auth-kaplama" id="auth-kaplama" onclick="disariTiklandi(event)">
-    <!-- Beyaz giriş kartı; section bu pencerenin içerik bölümüdür. -->
-    <section class="auth-kart" role="dialog" aria-modal="true" aria-labelledby="auth-baslik">
-      <!-- X butonu pencereyi kapatır. -->
-      <button type="button" class="auth-kapat" aria-label="Kapat" onclick="authPenceresiniKapat()">×</button>
-      <div class="auth-logo">🛡️</div>
-      <h2 id="auth-baslik">Güvenli Yollar</h2>
-      <p class="auth-aciklama">Yol değerlendirmelerine katılmak ve katkıda bulunmak için hesabınıza giriş yapın.</p>
+  <!-- GİRİŞ FORMU: Başlangıçta display:none olduğu için görünmez. -->
+  <div class="auth-kutu" id="giris-formu">
+    <h3>Oturum Aç</h3>
 
-      <!-- Kullanıcı giriş ve kayıt formları arasında buradan geçiş yapar. -->
-      <div class="auth-sekmeler">
-        <button type="button" id="auth-giris-sekme" class="aktif" onclick="authSekmesi('giris')">Oturum Aç</button>
-        <button type="button" id="auth-kayit-sekme" onclick="authSekmesi('kayit')">Kaydol</button>
-      </div>
+    <form onsubmit="return girisKontrol()">
+      <!-- type=email girilen bilginin e-posta biçiminde olmasını kontrol eder. -->
+      <label>E-posta:</label>
+      <input type="email" id="giris-email" placeholder="E-posta adresiniz" required>
 
-      <!-- Giriş formu: e-posta ve mevcut şifre alınır. -->
-      <form id="auth-giris-formu" class="auth-form">
-        <div class="auth-alan">
-          <label for="auth-giris-email">E-posta</label>
-          <input id="auth-giris-email" type="email" autocomplete="email" placeholder="E-posta adresiniz" required>
-        </div>
-        <div class="auth-alan">
-          <label for="auth-giris-sifre">Şifre</label>
-          <input id="auth-giris-sifre" type="password" autocomplete="current-password" placeholder="Şifreniz" required>
-        </div>
-        <button type="submit" class="auth-gonder">Oturum Aç</button>
-      </form>
+      <!-- type=password yazılan karakterleri noktalarla/gizli şekilde gösterir.
+           Kaynak: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/password -->
+      <label>Şifre:</label>
+      <input type="password" id="giris-sifre" placeholder="Şifreniz" required>
 
-      <!-- Kayıt formu: ad-soyad, e-posta ve yeni şifre alınır. auth-gizli nedeniyle başlangıçta saklıdır. -->
-      <form id="auth-kayit-formu" class="auth-form auth-gizli">
-        <div class="auth-alan">
-          <label for="auth-kayit-ad">Ad Soyad</label>
-          <input id="auth-kayit-ad" type="text" autocomplete="name" placeholder="Adınız ve soyadınız" required>
-        </div>
-        <div class="auth-alan">
-          <label for="auth-kayit-email">E-posta</label>
-          <input id="auth-kayit-email" type="email" autocomplete="email" placeholder="E-posta adresiniz" required>
-        </div>
-        <div class="auth-alan">
-          <label for="auth-kayit-sifre">Şifre</label>
-          <input id="auth-kayit-sifre" type="password" autocomplete="new-password" minlength="6" placeholder="En az 6 karakter" required>
-        </div>
-        <button type="submit" class="auth-gonder">Hesap Oluştur</button>
-      </form>
-
-      <p class="auth-not">Haritayı misafir olarak kullanmaya devam edebilirsiniz. Puanlama ve yorum gönderme özellikleri üyelere açık olacaktır.</p>
-    </section>
+      <button type="submit">Giriş Yap</button>
+      <button type="button" onclick="formKapat()">Kapat</button>
+    </form>
   </div>
 
+  <!-- KAYIT FORMU: Yeni kullanıcı bilgilerini alır. -->
+  <div class="auth-kutu" id="kayit-formu">
+    <h3>Hesap Oluştur</h3>
+
+    <form onsubmit="return kayitKontrol()">
+      <label>Ad Soyad:</label>
+      <input type="text" id="kayit-ad" placeholder="Adınız Soyadınız" required>
+
+      <label>E-posta:</label>
+      <input type="email" id="kayit-email" placeholder="E-posta adresiniz" required>
+
+      <!-- minlength=6 şifrenin en az 6 karakter olmasını ister. -->
+      <label>Şifre:</label>
+      <input type="password" id="kayit-sifre" placeholder="En az 6 karakter"
+        minlength="6" required>
+
+      <button type="submit">Kaydol</button>
+      <button type="button" onclick="formKapat()">Kapat</button>
+    </form>
+  </div>
 
   <div class="arama-kapsayici">
     <input type="text" id="arama-input" placeholder="İş yeri ara (Örn: Kafka)..." autocomplete="off">
@@ -264,81 +222,72 @@
 
   <script>
 
-    // Kullanıcı menüsü: Harita ilk açılışta misafir kullanımına açıktır.
-    // Sağ üstteki Oturum Aç butonuna basılınca menüyü açar veya kapatır.
-    function hesapMenusuDegistir() {
-      // HTML'deki id'si hesap-menusu olan açılır menüyü bulur.
-      const menu = document.getElementById('hesap-menusu');
-      // Menü butonunu bulur; erişilebilirlik bilgisini de güncelleyeceğiz.
-      const buton = document.getElementById('hesap-ikon');
-      // 'acik' sınıfı varsa kaldırır, yoksa ekler. Böylece menü açılır/kapanır.
-      const acik = menu.classList.toggle('acik');
-      // Menü açık mı bilgisini ekran okuyucular için true/false olarak günceller.
-      buton.setAttribute('aria-expanded', acik ? 'true' : 'false');
-    }
+    // MENÜYÜ AÇIP KAPATMA
+    function menuAcKapat() {
+      // getElementById: HTML'de id'si hesap-menusu olan bölümü bulur.
+      var menu = document.getElementById("hesap-menusu");
 
-    // 'giris' veya 'kayit' parametresine göre ilgili formu açan pencere fonksiyonu.
-    function authPenceresiniAc(tur) {
-      // Giriş/kayıt penceresi açılırken sağ üstteki küçük menüyü kapatır.
-      document.getElementById('hesap-menusu').classList.remove('acik');
-      document.getElementById('hesap-ikon').setAttribute('aria-expanded', 'false');
-      // Ekranı kaplayan giriş penceresine 'acik' sınıfını ekleyerek görünür yapar.
-      document.getElementById('auth-kaplama').classList.add('acik');
-      // İstenen sekmeyi (giriş veya kayıt) gösterir.
-      authSekmesi(tur);
-    }
-
-    // X butonuna veya pencere dışına basıldığında giriş penceresini kapatır.
-    function authPenceresiniKapat() {
-      document.getElementById('auth-kaplama').classList.remove('acik');
-    }
-
-    // Pencere içindeki giriş/kayıt sekmelerini değiştirir.
-    function authSekmesi(tur) {
-      // tur değeri 'giris' ise true, 'kayit' ise false olur.
-      const girisMi = tur === 'giris';
-      // Giriş formunu yalnızca giriş sekmesi seçili olduğunda gösterir.
-      document.getElementById('auth-giris-formu').classList.toggle('auth-gizli', !girisMi);
-      // Kayıt formunu yalnızca kayıt sekmesi seçili olduğunda gösterir.
-      document.getElementById('auth-kayit-formu').classList.toggle('auth-gizli', girisMi);
-      // Seçili giriş sekmesine aktif sınıfını ekleyerek yeşil görünmesini sağlar.
-      document.getElementById('auth-giris-sekme').classList.toggle('aktif', girisMi);
-      // Seçili kayıt sekmesine aktif sınıfını ekleyerek yeşil görünmesini sağlar.
-      document.getElementById('auth-kayit-sekme').classList.toggle('aktif', !girisMi);
-      // Pencere başlığını seçilen sekmeye göre değiştirir. ? : kısa if-else kullanımıdır.
-      document.getElementById('auth-baslik').textContent = girisMi ? 'Tekrar Hoş Geldiniz' : 'Hesap Oluştur';
-    }
-
-    // Kullanıcı koyu arka plana tıklarsa pencereyi kapatır.
-    function disariTiklandi(event) {
-      // Tıklanan element dış katmanın kendisiyse kapat; kartın içindeyse kapatma.
-      if (event.target.id === 'auth-kaplama') authPenceresiniKapat();
-    }
-
-    // Supabase bağlantısı eklendiğinde bu iki formun submit işlemleri
-    // gerçek signInWithPassword ve signUp çağrılarıyla değiştirilecek.
-    // Giriş formu gönderildiğinde submit olayını yakalar.
-    document.getElementById('auth-giris-formu').addEventListener('submit', function(event) {
-      // Tarayıcının formu normal şekilde gönderip sayfayı yenilemesini engeller.
-      event.preventDefault();
-      alert('Giriş arayüzü hazır. Supabase kimlik doğrulaması henüz bu forma bağlanmadı.');
-    });
-
-    // Kayıt formu gönderildiğinde submit olayını yakalar.
-    document.getElementById('auth-kayit-formu').addEventListener('submit', function(event) {
-      event.preventDefault();
-      alert('Kayıt arayüzü hazır. Supabase hesap oluşturma işlemi henüz bağlanmadı.');
-    });
-
-    // Kullanıcı klavyeden bir tuşa bastığında olayı dinler.
-    document.addEventListener('keydown', function(event) {
-      // Basılan tuş Escape ise pencereyi ve açılır menüyü kapatır.
-      if (event.key === 'Escape') {
-        authPenceresiniKapat();
-        document.getElementById('hesap-menusu').classList.remove('acik');
-        document.getElementById('hesap-ikon').setAttribute('aria-expanded', 'false');
+      // if: Menü gizliyse göster, görünüyorsa gizle.
+      if (menu.style.display == "block") {
+        menu.style.display = "none";
+      } else {
+        menu.style.display = "block";
       }
-    });
+    }
+
+    // GİRİŞ veya KAYIT formunu açma
+    function formAc(tur) {
+      // Önce menüyü kapat.
+      document.getElementById("hesap-menusu").style.display = "none";
+
+      // İki formu da önce gizle.
+      document.getElementById("giris-formu").style.display = "none";
+      document.getElementById("kayit-formu").style.display = "none";
+
+      // tur değişkeni hangi butona basıldığını söyler.
+      // if ile doğru formu görünür yapıyoruz.
+      if (tur == "giris") {
+        document.getElementById("giris-formu").style.display = "block";
+      } else {
+        document.getElementById("kayit-formu").style.display = "block";
+      }
+    }
+
+    // Formları kapatma
+    function formKapat() {
+      document.getElementById("giris-formu").style.display = "none";
+      document.getElementById("kayit-formu").style.display = "none";
+    }
+
+    // GİRİŞ FORMU GÖNDERİLDİĞİNDE ÇALIŞIR
+    function girisKontrol() {
+      // Şimdilik sadece örnek mesaj gösteriyoruz.
+      // Supabase bağlantısı yapılınca gerçek kullanıcı girişi burada eklenecek.
+      alert("Giriş formu çalışıyor. Supabase bağlantısı henüz yapılmadı.");
+
+      // false: Formun sayfayı yenileyerek gönderilmesini şimdilik engeller.
+      return false;
+    }
+
+    // KAYIT FORMU GÖNDERİLDİĞİNDE ÇALIŞIR
+    function kayitKontrol() {
+      // Şimdilik kayıt bilgilerini veritabanına kaydetmiyoruz.
+      alert("Kayıt formu çalışıyor. Supabase bağlantısı henüz yapılmadı.");
+      return false;
+    }
+
+    /*
+      Öğrenmek için kaynaklar:
+      - HTML form ve input: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Your_first_form
+      - Şifre kutusu (type=password): https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/password
+      - Basit giriş formu örneği: https://www.w3schools.com/howto/howto_css_login_form.asp
+      - Supabase ile gerçek hesap oluşturma: https://supabase.com/docs/reference/javascript/auth-signup
+      - Supabase ile gerçek oturum açma: https://supabase.com/docs/reference/javascript/auth-signin
+
+      ÖNEMLİ: type=password yalnızca ekranda yazıyı gizler.
+      Şifreyi güvenli şekilde kaydetmez veya kullanıcıyı doğrulamaz.
+      Gerçek üyelik için Supabase Auth bağlantısı gereklidir.
+    */
 
     // Denizli forum çamlık - PAÜ odaklı harita açılışı
     // https://leafletjs.com/ buraların bilgilerini değiştirdim
