@@ -161,7 +161,7 @@
 
   <!-- Sağ üstteki Oturum Aç butonu. Tıklanınca altındaki menüyü açar. -->
   <div class="hesap-alani">
-    <button class="hesap-ikon" id="hesap-ikon" type="button"
+    <button class="hesap-ikon" type="button"
       onclick="menuAcKapat()">Oturum Aç</button>
 
     <!-- Bu menü JavaScript ile açılıp kapatılır. -->
@@ -195,16 +195,27 @@
     <h3>Hesap Oluştur</h3>
 
     <form onsubmit="return kayitKontrol(event)">
-      <label>Ad Soyad:</label>
-      <input type="text" id="kayit-ad" placeholder="Adınız Soyadınız" required>
+      <label>Ad:</label>
+      <input type="text" id="kayit-ad" placeholder="Adınız" required>
+
+      <label>Soyad:</label>
+      <input type="text" id="kayit-soyad" placeholder="Soyadınız" required>
 
       <label>E-posta:</label>
       <input type="email" id="kayit-email" placeholder="E-posta adresiniz" required>
 
-      <!-- minlength=6 şifrenin en az 6 karakter olmasını ister. -->
+      <!-- Şifre en az 6 karakter olmalıdır. -->
       <label>Şifre:</label>
       <input type="password" id="kayit-sifre" placeholder="En az 6 karakter"
         minlength="6" required>
+
+      <label>Cinsiyet:</label>
+      <select id="kayit-cinsiyet" required>
+        <option value="">Cinsiyet seçiniz</option>
+        <option value="Kadın">Kadın</option>
+        <option value="Erkek">Erkek</option>
+        <option value="Belirtmek istemiyorum">Belirtmek istemiyorum</option>
+      </select>
 
       <button type="submit">Kaydol</button>
       <button type="button" onclick="formKapat()">Kapat</button>
@@ -220,25 +231,23 @@
   <div class="msj" id="msj">Konumunuz bulunuyor...</div>
   <div id="map"></div>
 
-  <!-- Supabase JavaScript kütüphanesi: giriş ve kayıt işlemleri için -->
+  <!-- Supabase Auth kütüphanesi: yalnızca kullanıcı kayıt/giriş işlemleri için -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
 
     // SUPABASE BAĞLANTISI
-    // Supabase Dashboard > Project Settings > API bölümünden bilgileri alın.
-    // Project URL ve Publishable Key değerlerini tırnakların arasına yapıştırın.
+    // Project Settings > API Keys bölümündeki Project URL ve Publishable Key'i yazın.
     const SUPABASE_URL = "https://reununjnxsdnzblbfkir.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TXH2oPYH4QUZbjvTUJREBQ_20QT2Qzk";
 
-    // Supabase bilgileri henüz girilmemiş olsa bile haritanın açılmasını engellemez.
-    // Bilgiler girildiğinde bağlantı otomatik olarak hazırlanır.
     let supabaseClient = null;
 
+    // Bilgiler girilmemişse Supabase'i başlatmayız; harita yine normal açılır.
     if (
       window.supabase &&
       SUPABASE_URL.startsWith("https://") &&
-      SUPABASE_PUBLISHABLE_KEY !== "sb_publishable_TXH2oPYH4QUZbjvTUJREBQ_20QT2Qzk"
+      SUPABASE_PUBLISHABLE_KEY !== "BURAYA_PUBLISHABLE_KEY"
     ) {
       supabaseClient = window.supabase.createClient(
         SUPABASE_URL,
@@ -287,13 +296,13 @@
     async function girisKontrol(event) {
       event.preventDefault();
 
-      const email = document.getElementById("giris-email").value.trim();
-      const sifre = document.getElementById("giris-sifre").value;
-
-      const { data, error } = if (!supabaseClient) {
-        alert("Supabase bağlantısı hazır değil. Project URL ve Publishable Key bilgilerini kontrol edin.");
+      if (!supabaseClient) {
+        alert("Supabase bağlantısı kurulamadı. Project URL ve Publishable Key bilgilerini kontrol edin.");
         return false;
       }
+
+      const email = document.getElementById("giris-email").value.trim();
+      const sifre = document.getElementById("giris-sifre").value;
 
       const { data, error } = await supabaseClient.auth.signInWithPassword({
         email: email,
@@ -303,9 +312,8 @@
       if (error) {
         alert("Giriş yapılamadı: " + error.message);
       } else {
-        alert("Başarıyla giriş yaptınız!");
+        alert("Hoş geldiniz! Giriş başarılı.");
         formKapat();
-        document.getElementById("hesap-ikon").innerText = "Hesabım";
       }
 
       return false;
@@ -315,21 +323,25 @@
     async function kayitKontrol(event) {
       event.preventDefault();
 
-      const ad = document.getElementById("kayit-ad").value.trim();
-      const email = document.getElementById("kayit-email").value.trim();
-      const sifre = document.getElementById("kayit-sifre").value;
-
-      const { data, error } = if (!supabaseClient) {
-        alert("Supabase bağlantısı hazır değil. Project URL ve Publishable Key bilgilerini kontrol edin.");
+      if (!supabaseClient) {
+        alert("Supabase bağlantısı kurulamadı. Project URL ve Publishable Key bilgilerini kontrol edin.");
         return false;
       }
+
+      const ad = document.getElementById("kayit-ad").value.trim();
+      const soyad = document.getElementById("kayit-soyad").value.trim();
+      const email = document.getElementById("kayit-email").value.trim();
+      const sifre = document.getElementById("kayit-sifre").value;
+      const cinsiyet = document.getElementById("kayit-cinsiyet").value;
 
       const { data, error } = await supabaseClient.auth.signUp({
         email: email,
         password: sifre,
         options: {
           data: {
-            full_name: ad
+            kullanici_adi: ad,
+            kullanici_soyadi: soyad,
+            cinsiyet: cinsiyet
           }
         }
       });
@@ -337,11 +349,10 @@
       if (error) {
         alert("Kayıt yapılamadı: " + error.message);
       } else if (data.session) {
-        alert("Hesabınız oluşturuldu ve giriş yaptınız!");
+        alert("Kayıt başarılı! Hesabınız oluşturuldu.");
         formKapat();
-        document.getElementById("hesap-ikon").innerText = "Hesabım";
       } else {
-        alert("Kayıt başarılı! E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
+        alert("Kayıt isteğiniz alındı. E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
         formKapat();
       }
 
@@ -369,9 +380,9 @@
     // Zoom kontrolünü sağ alta ekliyoruz
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap France | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
     // Yollar dükkan noktalarının altında kalsın, dükkanlara rahat tıklansın diye özel alt katman
