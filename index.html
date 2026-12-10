@@ -114,6 +114,64 @@
       cursor: pointer;
     }
 
+    /* Giriş yapan kullanıcının baş harflerini gösteren yuvarlak profil düğmesi */
+    .profil-daire {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: #007bff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Giriş yaptıktan sonra açılan hesap menüsü */
+    .hesap-menusu button {
+      border: 0;
+      border-radius: 5px;
+      background: white;
+      text-align: left;
+    }
+    .hesap-menusu button:hover {
+      background: #eef4ff;
+    }
+
+    /* Bilgilerim ve yorumlarım panelleri */
+    .hesap-paneli {
+      display: none;
+      position: absolute;
+      top: 65px;
+      right: 15px;
+      z-index: 1350;
+      width: 290px;
+      max-width: calc(100vw - 50px);
+      padding: 18px;
+      background: white;
+      border: 1px solid #bbb;
+      border-radius: 10px;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.2);
+    }
+    .hesap-paneli p {
+      margin: 9px 0;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+    .panel-kapat {
+      float: right;
+      border: 0;
+      background: transparent;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .panel-geri {
+      margin-top: 12px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
     /* Giriş/kayıt kutusu. İlk başta görünmez. */
     .auth-kutu {
       display: none;
@@ -161,13 +219,43 @@
 
   <!-- Sağ üstteki Oturum Aç butonu. Tıklanınca altındaki menüyü açar. -->
   <div class="hesap-alani">
-    <button class="hesap-ikon" type="button"
+    <!-- Giriş yapmamış kullanıcı bu düğmeyi görür. -->
+    <button class="hesap-ikon" id="oturum-ac-dugmesi" type="button"
       onclick="menuAcKapat()">Oturum Aç</button>
 
-    <!-- Bu menü JavaScript ile açılıp kapatılır. -->
+    <!-- Giriş yapan kullanıcının ad ve soyad baş harfleri burada görünür. -->
+    <button class="profil-daire" id="profil-daire" type="button"
+      onclick="menuAcKapat()" aria-label="Hesap menüsünü aç"></button>
+
+    <!-- Oturum durumuna göre farklı menü seçenekleri gösterilir. -->
     <div class="hesap-menusu" id="hesap-menusu">
-      <button type="button" onclick="formAc('giris')">Oturum Aç</button>
-      <button type="button" onclick="formAc('kayit')">Kaydol</button>
+      <div id="giris-yok-menusu">
+        <button type="button" onclick="formAc('giris')">Oturum Aç</button>
+        <button type="button" onclick="formAc('kayit')">Kaydol</button>
+      </div>
+      <div id="giris-var-menusu" style="display:none;">
+        <button type="button" onclick="panelAc('bilgiler')">Bilgilerim</button>
+        <button type="button" onclick="panelAc('yorumlar')">Yorumlarım</button>
+        <button type="button" onclick="cikisYap()">Çıkış Yap</button>
+      </div>
+    </div>
+
+    <!-- Kullanıcının kayıt bilgileri -->
+    <div class="hesap-paneli" id="bilgiler-paneli">
+      <button class="panel-kapat" type="button" onclick="panelleriKapat()">×</button>
+      <h3>Bilgilerim</h3>
+      <p><strong>Ad Soyad:</strong> <span id="profil-adsoyad">-</span></p>
+      <p><strong>E-posta:</strong> <span id="profil-email">-</span></p>
+      <p><strong>Cinsiyet:</strong> <span id="profil-cinsiyet">-</span></p>
+      <button class="panel-geri" type="button" onclick="menuAcKapat()">Menüye dön</button>
+    </div>
+
+    <!-- Yorumlar paneli: yorum kaydetme tablosu kurulana kadar bilgilendirme gösterilir. -->
+    <div class="hesap-paneli" id="yorumlar-paneli">
+      <button class="panel-kapat" type="button" onclick="panelleriKapat()">×</button>
+      <h3>Yorumlarım</h3>
+      <p id="yorum-bilgi">Henüz yorum sistemi veritabanına bağlanmadı. Yorumları kaydetmek ve burada listelemek için ayrıca bir yorumlar tablosu oluşturulması gerekir.</p>
+      <button class="panel-geri" type="button" onclick="menuAcKapat()">Menüye dön</button>
     </div>
   </div>
 
@@ -255,16 +343,85 @@
       );
     }
 
-    // MENÜYÜ AÇIP KAPATMA
+    // HESAP MENÜSÜNÜ AÇIP KAPATMA
     function menuAcKapat() {
-      // getElementById: HTML'de id'si hesap-menusu olan bölümü bulur.
-      var menu = document.getElementById("hesap-menusu");
+      const menu = document.getElementById("hesap-menusu");
 
-      // if: Menü gizliyse göster, görünüyorsa gizle.
-      if (menu.style.display == "block") {
-        menu.style.display = "none";
+      // Önce açık olan bilgi panellerini kapat.
+      panelleriKapat();
+
+      // Menü açıksa kapat, kapalıysa aç.
+      menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    // Bilgilerim veya Yorumlarım panelini açar.
+    function panelAc(panelTuru) {
+      document.getElementById("hesap-menusu").style.display = "none";
+      panelleriKapat();
+
+      if (panelTuru === "bilgiler") {
+        document.getElementById("bilgiler-paneli").style.display = "block";
+      } else if (panelTuru === "yorumlar") {
+        document.getElementById("yorumlar-paneli").style.display = "block";
+      }
+    }
+
+    // Açık hesap panellerini kapatır.
+    function panelleriKapat() {
+      document.getElementById("bilgiler-paneli").style.display = "none";
+      document.getElementById("yorumlar-paneli").style.display = "none";
+    }
+
+    // Supabase kullanıcısına göre sağ üstteki hesap görünümünü günceller.
+    function hesapArayuzunuGuncelle(user) {
+      const oturumDugmesi = document.getElementById("oturum-ac-dugmesi");
+      const profilDairesi = document.getElementById("profil-daire");
+      const girisYokMenusu = document.getElementById("giris-yok-menusu");
+      const girisVarMenusu = document.getElementById("giris-var-menusu");
+
+      if (user) {
+        const metadata = user.user_metadata || {};
+        const ad = metadata.kullanici_adi || "";
+        const soyad = metadata.kullanici_soyadi || "";
+        const tamAd = (ad + " " + soyad).trim();
+        const basHarfler = ((ad.charAt(0) || "") + (soyad.charAt(0) || "")).toLocaleUpperCase("tr-TR");
+
+        oturumDugmesi.style.display = "none";
+        profilDairesi.style.display = "inline-block";
+        profilDairesi.textContent = basHarfler || (user.email || "?").charAt(0).toLocaleUpperCase("tr-TR");
+
+        girisYokMenusu.style.display = "none";
+        girisVarMenusu.style.display = "block";
+
+        document.getElementById("profil-adsoyad").textContent = tamAd || "Belirtilmemiş";
+        document.getElementById("profil-email").textContent = user.email || "Belirtilmemiş";
+        document.getElementById("profil-cinsiyet").textContent = metadata.cinsiyet || "Belirtilmemiş";
       } else {
-        menu.style.display = "block";
+        oturumDugmesi.style.display = "inline-block";
+        profilDairesi.style.display = "none";
+        profilDairesi.textContent = "";
+        girisYokMenusu.style.display = "block";
+        girisVarMenusu.style.display = "none";
+        document.getElementById("hesap-menusu").style.display = "none";
+        panelleriKapat();
+      }
+    }
+
+    // Kullanıcının oturumunu kapatır.
+    async function cikisYap() {
+      if (!supabaseClient) {
+        alert("Supabase bağlantısı kurulamadı.");
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        alert("Çıkış yapılamadı: " + error.message);
+      } else {
+        alert("Oturumunuz kapatıldı.");
+        // Oturum değişikliği aşağıdaki onAuthStateChange tarafından da takip edilir.
+        hesapArayuzunuGuncelle(null);
       }
     }
 
@@ -314,6 +471,7 @@
       } else {
         alert("Hoş geldiniz! Giriş başarılı.");
         formKapat();
+        hesapArayuzunuGuncelle(data.user);
       }
 
       return false;
@@ -366,11 +524,39 @@
       - Basit giriş formu örneği: https://www.w3schools.com/howto/howto_css_login_form.asp
       - Supabase ile gerçek hesap oluşturma: https://supabase.com/docs/reference/javascript/auth-signup
       - Supabase ile gerçek oturum açma: https://supabase.com/docs/reference/javascript/auth-signin
+      - Supabase oturum durumunu kontrol etme: https://supabase.com/docs/reference/javascript/auth-getsession
+      - Supabase giriş/çıkış değişikliklerini izleme: https://supabase.com/docs/reference/javascript/auth-onauthstatechange
+      - Supabase oturum kapatma: https://supabase.com/docs/reference/javascript/auth-signout
+      - JavaScript DOM ile HTML içeriği değiştirme: https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
+      - CSS display ile öğe gösterme/gizleme: https://developer.mozilla.org/en-US/docs/Web/CSS/display
+      - CSS border-radius ile yuvarlak profil resmi: https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius
 
       ÖNEMLİ: type=password yalnızca ekranda yazıyı gizler.
       Şifreyi güvenli şekilde kaydetmez veya kullanıcıyı doğrulamaz.
       Gerçek üyelik için Supabase Auth bağlantısı gereklidir.
     */
+
+    // SAYFA YENİLENDİĞİNDE OTURUMU KONTROL ET
+    // getSession kayıtlı oturumu tarayıcıdan okur; kullanıcı giriş yapmışsa avatarı gösterir.
+    if (supabaseClient) {
+      supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          console.error("Oturum kontrol edilemedi:", error.message);
+          hesapArayuzunuGuncelle(null);
+          return;
+        }
+
+        hesapArayuzunuGuncelle(data.session ? data.session.user : null);
+      });
+
+      // onAuthStateChange giriş/çıkış gibi oturum değişikliklerini anlık takip eder.
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        hesapArayuzunuGuncelle(session ? session.user : null);
+      });
+    } else {
+      // Supabase ayarı yoksa giriş yapılmamış görünümü gösterilir; harita çalışmaya devam eder.
+      hesapArayuzunuGuncelle(null);
+    }
 
     // Denizli forum çamlık - PAÜ odaklı harita açılışı
     // https://leafletjs.com/ buraların bilgilerini değiştirdim
