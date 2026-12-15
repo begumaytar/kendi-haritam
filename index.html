@@ -27,12 +27,18 @@
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(40,120,208,.22); outline-offset:2px; }
     .leaflet-container { background:#edf1f5; }
     .leaflet-tile-pane { filter:saturate(.78) brightness(1.025) contrast(.97); }
-    .leaflet-tooltip.yer-tooltip { border:1px solid #e1e7ee; border-radius:9px; padding:8px 10px; box-shadow:0 4px 14px rgba(31,45,61,.15); color:#26364b; }
+    .leaflet-tooltip.yer-tooltip { border:1px solid #e1e7ee; border-radius:10px; padding:9px 11px; box-shadow:0 5px 18px rgba(31,45,61,.16); color:#26364b; background:rgba(255,255,255,.98); font-size:12px; }
     .leaflet-tooltip.yer-tooltip:before { display:none; }
     .arama-ust { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 3px 9px; }
     .arama-ust strong { font-size:13px; color:#34445a; }
     .arama-ust span { font-size:11px; color:#8792a2; }
     .arama-alt { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; color:#7a8798; font-size:11px; }
+    .harita-aciklama { display:flex; flex-wrap:wrap; align-items:center; gap:10px; border-top:1px solid #edf0f4; margin-top:9px; padding:9px 2px 0; color:#758195; font-size:10px; }
+    .harita-aciklama span { display:flex; align-items:center; gap:4px; }
+    .harita-aciklama small { width:100%; color:#98a2b0; font-size:10px; }
+    .durum-noktasi { width:8px; height:8px; border-radius:50%; display:inline-block; }
+    .durum-noktasi.acik { background:#27a45b; }
+    .durum-noktasi.kapali { background:#dc3545; }
     .arama-temizle { border:0; background:transparent; color:#2878d0; cursor:pointer; padding:4px 6px; font-size:12px; }
     .profil-ozet { display:flex; align-items:center; gap:12px; padding:8px 0 15px; border-bottom:1px solid #edf0f4; margin-bottom:13px; }
     .profil-buyuk-daire { width:48px; height:48px; flex:0 0 48px; border-radius:50%; display:grid; place-items:center; background:#eaf3ff; color:#2878d0; font-weight:700; font-size:17px; }
@@ -57,9 +63,9 @@
 
     /* haritada dokunduğun dükkanın bilgi kutucuğunun içinde yazan hedef belirle kısmı */
     .btn-rota {
-      margin-top: 8px; padding: 8px 12px; background: #007bff; color: white;
-      border: none; border-radius: 8px; cursor: pointer;
-      font-size: 13px; font-weight: bold; width: 100%; transition: 0.2s;
+      margin-top:8px; padding:10px 12px; background:#2878d0; color:white;
+      border:0; border-radius:9px; cursor:pointer; font-size:13px;
+      font-weight:650; width:100%; transition:.18s ease;
     }
     /* bunu ai önerdi burayı seçin üzerine mouse geldiğinde rengi koyulaşıyormuş güzel dursun diye */
     .btn-rota:hover { background: #0056b3; transform: scale(1.02); }
@@ -67,9 +73,9 @@
     /* YENİ ŞATAFATLI ARAMA ÇUBUĞU TASARIMI */
     .arama-kapsayici {
       position:absolute; top:18px; left:18px; z-index:1000;
-      background:rgba(255,255,255,.97); padding:10px; border:1px solid var(--line); border-radius:15px;
-      box-shadow:0 5px 22px rgba(31,45,61,.13); width:340px; max-width:calc(100vw - 36px);
-      backdrop-filter:blur(8px);
+      background:rgba(255,255,255,.985); padding:13px; border:1px solid rgba(225,231,238,.9); border-radius:17px;
+      box-shadow:0 8px 28px rgba(31,45,61,.13); width:360px; max-width:calc(100vw - 36px);
+      backdrop-filter:blur(10px);
     }
     #arama-input {
       width: 100%; padding: 12px 15px; box-sizing: border-box; 
@@ -117,9 +123,9 @@
 
     /* Menü başlangıçta gizlidir. JavaScript ile display:block yapılır. */
     .hesap-menusu {
-      display:none; background:#fff; padding:8px; margin-top:8px;
-      border:1px solid var(--line); border-radius:13px;
-      box-shadow:0 8px 24px rgba(31,45,61,.14); min-width:190px;
+      display:none; background:rgba(255,255,255,.99); padding:8px; margin-top:9px;
+      border:1px solid var(--line); border-radius:15px;
+      box-shadow:0 10px 30px rgba(31,45,61,.16); min-width:210px;
     }
 
     .hesap-menusu button {
@@ -162,11 +168,8 @@
       border-radius:15px; box-shadow:0 8px 28px rgba(31,45,61,.18);
       max-height:calc(100vh - 100px); overflow:auto;
     }
-    .hesap-paneli p {
-      margin: 9px 0;
-      overflow-wrap: anywhere;
-      font-size: 14px;
-    }
+    .hesap-paneli p { margin:9px 0; overflow-wrap:anywhere; font-size:14px; }
+    .hesap-paneli { color:#2d3b50; }
     .panel-kapat {
       float: right;
       border: 0;
@@ -211,7 +214,7 @@
     }
 
 
-    .hesap-menusu button { padding:10px 12px; font-size:14px; }
+    .hesap-menusu button { padding:11px 13px; font-size:14px; border-radius:9px; }
     .hesap-menusu button:hover { background:#f1f6fc; }
     .panel-baslik { margin:0 0 14px; font-size:18px; }
     .form-alani label { display:block; margin:10px 0 5px; font-size:13px; font-weight:600; color:#46556a; }
@@ -363,13 +366,14 @@
       <strong>Güvenli Yollar</strong>
       <span>İşletme keşfet</span>
     </div>
-    <input type="search" id="arama-input" placeholder="İş yeri veya kategori ara..." autocomplete="off" aria-label="İş yeri ara">
+    <input type="search" id="arama-input" placeholder="İşletme, kafe, market veya kategori ara..." autocomplete="off" aria-label="İş yeri ara">
     <ul id="arama-sonuclari"></ul>
     <div class="arama-alt">
       <span id="arama-ipucu">Yakındaki işletmeleri arayın</span>
       <button type="button" class="arama-temizle" id="arama-temizle">Temizle</button>
     </div>
     <div id="mesafe-bilgisi"></div>
+    <div class="harita-aciklama"><span><i class="durum-noktasi acik"></i>Açık</span><span><i class="durum-noktasi kapali"></i>Kapalı / belirsiz</span><small>İşletme bilgileri için noktaya gelin</small></div>
   </div>
 
   <div class="msj" id="msj">Konumunuz bulunuyor...</div>
@@ -820,12 +824,18 @@
     // Zoom kontrolünü sağ alta ekliyoruz
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // API anahtarı istemeyen OpenStreetMap katmanı.
-    // Hafif CSS filtresi haritayı daha sakin ve açık gösterir.
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // CARTO katmanı kullanılmıyor. API anahtarı istemeyen OSM döşemeleri kullanılıyor.
+    // Önceden eklenmiş bir tile katmanı varsa kaldır.
+    map.eachLayer(function(katman) {
+      if (katman instanceof L.TileLayer) map.removeLayer(katman);
+    });
+    const temelHarita = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      updateWhenZooming: false,
+      keepBuffer: 3
+    });
+    temelHarita.addTo(map);
 
     // Yollar dükkan noktalarının altında kalsın, dükkanlara rahat tıklansın diye özel alt katman
     map.createPane('yollarKatmani');
@@ -835,7 +845,8 @@
     let gidilecek = null;  
     // let koymamın sebebi değerini değiştirebildiğim bir değişken olduğu için kod bunlarsız önceki koyduğum işareti silmiyordu yer seçerken mesela
     let rotaKontrol = null; 
-    let yerlerListesi = []; 
+    let yerlerListesi = [];
+    let isletmeNoktalari = [];
     let guncelEnlem = null;
     let guncelBoylam = null;
 
@@ -1037,20 +1048,39 @@
           `;
           nokta.on("click", function() { window.acikYorumMekani = yer; });
           const hoverBilgisi = `
-            <div style="min-width:180px">
+            <div style="min-width:190px">
               <strong>${htmlGuvenli(yer.isim)}</strong><br>
               <span style="color:#6b7788">${htmlGuvenli(yer.kategori || "Kategori belirtilmemiş")}</span><br>
               <span>Çalışma saati: ${htmlGuvenli(yer.acilis_saatleri || "Belirtilmemiş")}</span>
             </div>`;
           nokta.bindTooltip(hoverBilgisi, {
-            sticky:true, direction:"top", opacity:.98, className:"yer-tooltip"
+            sticky:true, direction:"top", opacity:.98, className:"yer-tooltip",
+            permanent:false
           });
+          nokta._yerTooltipIcerigi = hoverBilgisi;
+          isletmeNoktalari.push(nokta);
           nokta.bindPopup(mekan);
         });
+
+        // Yakınlaştırınca işletme adları ve bilgileri otomatik görünür.
+        isletmeEtiketleriniGuncelle();
       })
       .catch(hata => {
         console.error("Veri yüklenirken hata oluştu:", hata);
       });
+
+    function isletmeEtiketleriniGuncelle() {
+      const yakinZoom = map.getZoom() >= 16;
+      isletmeNoktalari.forEach(nokta => {
+        if (yakinZoom) {
+          if (!map.hasLayer(nokta) || !nokta.getTooltip()) return;
+          nokta.openTooltip();
+        } else {
+          nokta.closeTooltip();
+        }
+      });
+    }
+    map.on("zoomend", isletmeEtiketleriniGuncelle);
 
     const aramaInput = document.getElementById('arama-input');
     const aramaSonuclari = document.getElementById('arama-sonuclari');
