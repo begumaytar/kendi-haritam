@@ -27,7 +27,19 @@
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(40,120,208,.22); outline-offset:2px; }
     .leaflet-container { background:#edf1f5; }
     .leaflet-tile-pane { filter:saturate(.78) brightness(1.025) contrast(.97); }
-    .leaflet-tooltip.yer-tooltip { border:1px solid #e1e7ee; border-radius:10px; padding:9px 11px; box-shadow:0 5px 18px rgba(31,45,61,.16); color:#26364b; background:rgba(255,255,255,.98); font-size:12px; }
+    .leaflet-tooltip.yer-tooltip { border:1px solid #e1e7ee; border-radius:9px; padding:7px 9px; box-shadow:0 3px 12px rgba(31,45,61,.13); color:#26364b; background:rgba(255,255,255,.98); font-size:12px; }
+    #gorunen-isletmeler { position:absolute; left:18px; bottom:18px; z-index:1000; width:310px; max-width:calc(100vw - 36px); max-height:38vh; overflow:hidden; display:none; background:rgba(255,255,255,.97); border:1px solid #e6ebf1; border-radius:15px; box-shadow:0 8px 26px rgba(31,45,61,.14); backdrop-filter:blur(10px); }
+    .gorunen-ust { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid #edf0f4; }
+    .gorunen-ust strong { display:block; font-size:13px; color:#2d3b50; }
+    .gorunen-ust small { display:block; margin-top:3px; color:#8792a2; font-size:11px; }
+    #gorunen-kapat { border:0; background:#f3f6f9; color:#68778a; border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:18px; }
+    #gorunen-liste { padding:5px 10px 9px; overflow:auto; max-height:calc(38vh - 55px); }
+    .gorunen-satir { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; border:0; border-bottom:1px solid #f0f2f5; background:transparent; padding:9px 4px; text-align:left; cursor:pointer; color:#334155; }
+    .gorunen-satir:hover { background:#f6f9fc; }
+    .gorunen-satir strong { display:block; font-size:12px; font-weight:650; }
+    .gorunen-satir small { display:block; margin-top:3px; color:#8792a2; font-size:10px; }
+    .gorunen-mesafe { flex:0 0 auto; color:#52708f; font-size:11px; font-weight:650; }
+    .gorunen-bos { color:#8792a2; font-size:12px; padding:8px; margin:0; }
     .leaflet-tooltip.yer-tooltip:before { display:none; }
     .arama-ust { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 3px 9px; }
     .arama-ust strong { font-size:13px; color:#34445a; }
@@ -240,6 +252,8 @@
       .arama-kapsayici { top:76px; left:10px; width:calc(100vw - 20px); max-width:none; }
       .hesap-alani { top:14px; right:12px; }
       .msj { top:auto; bottom:18px; left:10px; transform:none; max-width:calc(100vw - 20px); }
+      #gorunen-isletmeler { left:10px; bottom:70px; width:calc(100vw - 20px); max-width:none; max-height:30vh; }
+      #gorunen-liste { max-height:calc(30vh - 55px); }
       .hesap-paneli { top:66px; right:10px; width:calc(100vw - 20px); max-width:none; }
       .auth-kutu { top:66px; right:10px; width:calc(100vw - 20px); }
     }
@@ -378,6 +392,14 @@
 
   <div class="msj" id="msj">Konumunuz bulunuyor...</div>
   <div id="map"></div>
+
+  <aside id="gorunen-isletmeler" aria-live="polite">
+    <div class="gorunen-ust">
+      <div><strong>Bu alandaki işletmeler</strong><small id="gorunen-sayi">Haritayı yakınlaştırın</small></div>
+      <button type="button" id="gorunen-kapat" aria-label="Listeyi kapat">×</button>
+    </div>
+    <div id="gorunen-liste"><p class="gorunen-bos">Yakınlaştırdığınız alandaki işletmeler burada listelenir.</p></div>
+  </aside>
 
   <!-- İşletme yorum ve puanlama penceresi -->
   <div class="modal-arka" id="yorum-modal-arka" onclick="if(event.target===this) yorumModalKapat()">
@@ -861,7 +883,61 @@
         Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
         Math.sin(dLon/2) * Math.sin(dLon/2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-      return R * c; // KM cinsinden sonuç
+      return R * c; // KM cinsinden kuş uçuşu mesafe
+    }
+
+    // Yürüme tahmini: kuş uçuşu mesafe x 1.30 yol katsayısı, ortalama 4.8 km/sa.
+    // Bu bir yaklaşık tahmindir; gerçek yaya rotası/merdiven/eğim verisi değildir.
+    function yurumeTahminiDakika(km) {
+      return Math.max(1, Math.round((km * 1.30 / 4.8) * 60));
+    }
+
+    let gorunenListeAcik = true;
+    function gorunenIsletmeleriGuncelle() {
+      const panel = document.getElementById("gorunen-isletmeler");
+      const liste = document.getElementById("gorunen-liste");
+      if (!panel || !liste || !yerlerListesi.length) return;
+      if (!gorunenListeAcik || map.getZoom() < 15) {
+        panel.style.display = "none";
+        return;
+      }
+      const bounds = map.getBounds();
+      const center = map.getCenter();
+      const items = yerlerListesi
+        .filter(y => Number.isFinite(Number(y.lat)) && Number.isFinite(Number(y.lon)) &&
+          bounds.contains([Number(y.lat), Number(y.lon)]))
+        .map(y => ({ yer:y, km:mesafeHesapla(center.lat, center.lng, Number(y.lat), Number(y.lon)) }))
+        .sort((a,b) => a.km-b.km);
+
+      panel.style.display = "block";
+      document.getElementById("gorunen-sayi").textContent = `${items.length} işletme · en yakındaki 6 tanesi`;
+      liste.innerHTML = "";
+      if (!items.length) {
+        const bos = document.createElement("p");
+        bos.className = "gorunen-bos";
+        bos.textContent = "Bu harita alanında kayıtlı işletme bulunamadı.";
+        liste.appendChild(bos);
+        return;
+      }
+      items.slice(0,6).forEach(({yer,km}) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "gorunen-satir";
+        const sol = document.createElement("span");
+        const ad = document.createElement("strong"); ad.textContent = yer.isim || "İsimsiz işletme";
+        const kat = document.createElement("small"); kat.textContent = yer.kategori || "Kategori belirtilmemiş";
+        sol.append(ad,kat);
+        const mesafe = document.createElement("span"); mesafe.className = "gorunen-mesafe";
+        mesafe.textContent = km < 1 ? `${Math.round(km*1000)} m` : `${km.toFixed(1)} km`;
+        btn.append(sol,mesafe);
+        btn.addEventListener("click", () => {
+          const marker = isletmeNoktalari.find(m =>
+            Math.abs(m.getLatLng().lat - Number(yer.lat)) < 0.0000001 &&
+            Math.abs(m.getLatLng().lng - Number(yer.lon)) < 0.0000001);
+          map.setView([Number(yer.lat),Number(yer.lon)],Math.max(map.getZoom(),17));
+          if (marker) marker.openPopup();
+        });
+        liste.appendChild(btn);
+      });
     }
 
     //Canlı Konum Alma
@@ -1070,17 +1146,9 @@
       });
 
     function isletmeEtiketleriniGuncelle() {
-      const yakinZoom = map.getZoom() >= 16;
-      isletmeNoktalari.forEach(nokta => {
-        if (yakinZoom) {
-          if (!map.hasLayer(nokta) || !nokta.getTooltip()) return;
-          nokta.openTooltip();
-        } else {
-          nokta.closeTooltip();
-        }
-      });
+      gorunenIsletmeleriGuncelle();
     }
-    map.on("zoomend", isletmeEtiketleriniGuncelle);
+    map.on("zoomend moveend", isletmeEtiketleriniGuncelle);
 
     const aramaInput = document.getElementById('arama-input');
     const aramaSonuclari = document.getElementById('arama-sonuclari');
@@ -1114,13 +1182,22 @@
       bulunanlar.slice(0, 15).forEach(yer => { // Sadece en yakın 15 sonucu göster
         const li = document.createElement('li');
         
-        let dakikaMetni = "";
-        if(yer.uzaklikHesap) {
-          let tahminiDk = Math.max(1, Math.round((yer.uzaklikHesap / 5) * 60)); // 5 km/s yürüme hızına göre
-          dakikaMetni = `<span class="zaman-etiketi">${tahminiDk} dk</span>`;
+        const ad = document.createElement("span");
+        ad.textContent = yer.isim || "İsimsiz işletme";
+        li.appendChild(ad);
+        if (Number.isFinite(yer.uzaklikHesap)) {
+          const sure = document.createElement("span");
+          sure.className = "zaman-etiketi";
+          sure.textContent = `~${yurumeTahminiDakika(yer.uzaklikHesap)} dk yürüyüş`;
+          li.appendChild(sure);
+          const kmText = yer.uzaklikHesap < 1 ? `${Math.round(yer.uzaklikHesap*1000)} m kuş uçuşu` : `${yer.uzaklikHesap.toFixed(1)} km kuş uçuşu`;
+          li.title = `${kmText}; yol kıvrımları ve ortalama yürüme hızıyla yaklaşık süre`;
+        } else {
+          const konum = document.createElement("span");
+          konum.className = "zaman-etiketi";
+          konum.textContent = "Konum gerekli";
+          li.appendChild(konum);
         }
-
-        li.innerHTML = `<span>${yer.isim}</span> ${dakikaMetni}`;
         
         li.onclick = function() {
           aramaInput.value = yer.isim; 
@@ -1130,6 +1207,11 @@
         };
         aramaSonuclari.appendChild(li);
       });
+    });
+
+    document.getElementById("gorunen-kapat").addEventListener("click", function() {
+      gorunenListeAcik = false;
+      document.getElementById("gorunen-isletmeler").style.display = "none";
     });
 
     document.getElementById("arama-temizle").addEventListener("click", function() {
