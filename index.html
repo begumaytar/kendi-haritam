@@ -26,6 +26,21 @@
     button { transition:background .18s ease, transform .18s ease, box-shadow .18s ease; }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(40,120,208,.22); outline-offset:2px; }
     .leaflet-container { background:#edf1f5; }
+    .leaflet-tile-pane { filter:saturate(.78) brightness(1.025) contrast(.97); }
+    .leaflet-tooltip.yer-tooltip { border:1px solid #e1e7ee; border-radius:9px; padding:8px 10px; box-shadow:0 4px 14px rgba(31,45,61,.15); color:#26364b; }
+    .leaflet-tooltip.yer-tooltip:before { display:none; }
+    .arama-ust { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 3px 9px; }
+    .arama-ust strong { font-size:13px; color:#34445a; }
+    .arama-ust span { font-size:11px; color:#8792a2; }
+    .arama-alt { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; color:#7a8798; font-size:11px; }
+    .arama-temizle { border:0; background:transparent; color:#2878d0; cursor:pointer; padding:4px 6px; font-size:12px; }
+    .profil-ozet { display:flex; align-items:center; gap:12px; padding:8px 0 15px; border-bottom:1px solid #edf0f4; margin-bottom:13px; }
+    .profil-buyuk-daire { width:48px; height:48px; flex:0 0 48px; border-radius:50%; display:grid; place-items:center; background:#eaf3ff; color:#2878d0; font-weight:700; font-size:17px; }
+    .profil-ozet strong { display:block; font-size:15px; }
+    .profil-ozet small { display:block; color:#7a8798; font-size:12px; margin-top:3px; overflow-wrap:anywhere; }
+    .bilgi-satiri { padding:10px 0; border-bottom:1px solid #f0f2f5; }
+    .bilgi-satiri small { display:block; color:#8591a1; font-size:11px; margin-bottom:4px; }
+    .bilgi-satiri strong { display:block; color:#34445a; font-size:13px; font-weight:600; overflow-wrap:anywhere; }
     .leaflet-control-zoom a { color:#34445a !important; border-color:#e4e9ef !important; }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { border-radius:12px; }
     .leaflet-popup-content { margin:14px 16px; line-height:1.55; }
@@ -259,12 +274,16 @@
 
     <!-- Kullanıcının kayıt bilgileri -->
     <div class="hesap-paneli" id="bilgiler-paneli">
-      <button class="panel-kapat" type="button" onclick="panelleriKapat()">×</button>
-      <h3>Bilgilerim</h3>
-      <p><strong>Ad Soyad:</strong> <span id="profil-adsoyad">-</span></p>
-      <p><strong>E-posta:</strong> <span id="profil-email">-</span></p>
-      <p><strong>Cinsiyet:</strong> <span id="profil-cinsiyet">-</span></p>
-      <button class="panel-geri" type="button" onclick="menuAcKapat()">Menüye dön</button>
+      <button class="panel-kapat" type="button" onclick="panelleriKapat()" aria-label="Kapat">×</button>
+      <h3 class="panel-baslik">Profilim</h3>
+      <div class="profil-ozet">
+        <div class="profil-buyuk-daire" id="profil-buyuk-harfler">?</div>
+        <div><strong id="profil-gorunen-ad">Kullanıcı</strong><small id="profil-email-ozet">-</small></div>
+      </div>
+      <div class="bilgi-satiri"><small>Ad Soyad</small><strong id="profil-adsoyad">-</strong></div>
+      <div class="bilgi-satiri"><small>E-posta adresi</small><strong id="profil-email">-</strong></div>
+      <div class="bilgi-satiri"><small>Cinsiyet</small><strong id="profil-cinsiyet">-</strong></div>
+      <button class="aksiyon-btn" style="width:100%;margin-top:14px" type="button" onclick="panelAc('ayarlar')">Profili Düzenle</button>
     </div>
 
     <!-- Hesap ayarları: Auth kullanıcı metadata alanlarını günceller. -->
@@ -340,8 +359,16 @@
   </div>
 
   <div class="arama-kapsayici">
-    <input type="text" id="arama-input" placeholder="İş yeri ara (Örn: Kafka)..." autocomplete="off">
+    <div class="arama-ust">
+      <strong>Güvenli Yollar</strong>
+      <span>İşletme keşfet</span>
+    </div>
+    <input type="search" id="arama-input" placeholder="İş yeri veya kategori ara..." autocomplete="off" aria-label="İş yeri ara">
     <ul id="arama-sonuclari"></ul>
+    <div class="arama-alt">
+      <span id="arama-ipucu">Yakındaki işletmeleri arayın</span>
+      <button type="button" class="arama-temizle" id="arama-temizle">Temizle</button>
+    </div>
     <div id="mesafe-bilgisi"></div>
   </div>
 
@@ -459,6 +486,9 @@
         document.getElementById("profil-adsoyad").textContent = tamAd || "Belirtilmemiş";
         document.getElementById("profil-email").textContent = user.email || "Belirtilmemiş";
         document.getElementById("profil-cinsiyet").textContent = metadata.cinsiyet || "Belirtilmemiş";
+        document.getElementById("profil-gorunen-ad").textContent = tamAd || "Kullanıcı";
+        document.getElementById("profil-email-ozet").textContent = user.email || "";
+        document.getElementById("profil-buyuk-harfler").textContent = basHarfler || "?";
       } else {
         oturumDugmesi.style.display = "inline-block";
         profilDairesi.style.display = "none";
@@ -790,10 +820,11 @@
     // Zoom kontrolünü sağ alta ekliyoruz
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Açık renkli CARTO harita katmanı: etiketleri ve yolları daha sakin gösterir.
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    // API anahtarı istemeyen OpenStreetMap katmanı.
+    // Hafif CSS filtresi haritayı daha sakin ve açık gösterir.
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     // Yollar dükkan noktalarının altında kalsın, dükkanlara rahat tıklansın diye özel alt katman
@@ -840,6 +871,13 @@
       }, (err) => {
         document.getElementById('msj').innerText = "Konumunuzu vermediniz, harita serbest modda.";
       }, { enableHighAccuracy: true });
+    }
+
+    // JSON'dan gelen metinleri tooltip içinde güvenli göstermek için HTML kaçış işlemi.
+    function htmlGuvenli(metin) {
+      return String(metin ?? "").replace(/[&<>"']/g, karakter => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[karakter]));
     }
 
     // Hedef seçildiğinde eskiyi silip yenisini koyan fonksiyon
@@ -998,6 +1036,15 @@
             </div>
           `;
           nokta.on("click", function() { window.acikYorumMekani = yer; });
+          const hoverBilgisi = `
+            <div style="min-width:180px">
+              <strong>${htmlGuvenli(yer.isim)}</strong><br>
+              <span style="color:#6b7788">${htmlGuvenli(yer.kategori || "Kategori belirtilmemiş")}</span><br>
+              <span>Çalışma saati: ${htmlGuvenli(yer.acilis_saatleri || "Belirtilmemiş")}</span>
+            </div>`;
+          nokta.bindTooltip(hoverBilgisi, {
+            sticky:true, direction:"top", opacity:.98, className:"yer-tooltip"
+          });
           nokta.bindPopup(mekan);
         });
       })
@@ -1018,7 +1065,10 @@
       }
 
       // Kelimeyi içerenleri filtrele
-      let bulunanlar = yerlerListesi.filter(yer => yer.isim.toLowerCase().includes(aranan));
+      let bulunanlar = yerlerListesi.filter(yer =>
+        String(yer.isim || "").toLocaleLowerCase("tr-TR").includes(aranan) ||
+        String(yer.kategori || "").toLocaleLowerCase("tr-TR").includes(aranan)
+      );
 
       // Konum biliniyorsa mesafeye göre sırala (Yakından uzağa)
       if(guncelEnlem && guncelBoylam) {
@@ -1027,6 +1077,9 @@
         });
         bulunanlar.sort((a, b) => a.uzaklikHesap - b.uzaklikHesap);
       }
+
+      document.getElementById("arama-ipucu").textContent =
+        bulunanlar.length ? `${bulunanlar.length} sonuç bulundu` : "Eşleşen işletme bulunamadı";
 
       bulunanlar.slice(0, 15).forEach(yer => { // Sadece en yakın 15 sonucu göster
         const li = document.createElement('li');
@@ -1047,6 +1100,14 @@
         };
         aramaSonuclari.appendChild(li);
       });
+    });
+
+    document.getElementById("arama-temizle").addEventListener("click", function() {
+      aramaInput.value = "";
+      aramaSonuclari.innerHTML = "";
+      document.getElementById("arama-ipucu").textContent = "Yakındaki işletmeleri arayın";
+      document.getElementById("mesafe-bilgisi").style.display = "none";
+      aramaInput.focus();
     });
   </script>
 </body>
