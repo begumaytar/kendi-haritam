@@ -1079,33 +1079,227 @@
     }
 
     // Hedef seçildiğinde eskiyi silip yenisini koyan fonksiyon
-    function hedefBelirle(lat, lng, isim = "Hedef Noktası") {
-      if (gidilecek) map.removeLayer(gidilecek);
-      gidilecek = L.marker([lat, lng]).addTo(map).bindPopup(`<b>${isim}</b>`).openPopup();
-      document.getElementById('msj').innerText = `Hedef seçildi: ${isim}`;
+    
 
-      if (kulkonum) {
-        let baslangic = kulkonum.getLatLng();
+// Alternatif rotaları ve rota karşılaştırmasını yönetir.
+function hedefBelirle(lat, lng, isim = "Hedef Noktası") {
+  if (gidilecek) map.removeLayer(gidilecek);
 
-        if (rotaKontrol) map.removeControl(rotaKontrol);
+  gidilecek = L.marker([lat, lng])
+    .addTo(map)
+    .bindPopup(`<b>${htmlGuvenli(isim)}</b>`)
+    .openPopup();
 
-        rotaKontrol = L.Routing.control({
-          waypoints: [ L.latLng(baslangic.lat, baslangic.lng), L.latLng(lat, lng) ],
-          routeWhileDragging: false, addWaypoints: false, show: false,
-          lineOptions: { styles: [{color: '#007bff', opacity: 0.8, weight: 6}] }
-        }).addTo(map);
+  document.getElementById("msj").innerText =
+    `Hedef seçildi: ${isim}`;
 
-        rotaKontrol.on('routesfound', function(e) {
-          let rota = e.routes[0].summary;
-          let mesafeKm = (rota.totalDistance / 1000).toFixed(2);
-          let sureDk = Math.round(rota.totalTime / 60); // Saniyeyi dakikaya çevir
-          
-          let mesafeKutusu = document.getElementById('mesafe-bilgisi');
-          mesafeKutusu.style.display = "block";
-          mesafeKutusu.innerHTML = `📍 Uzaklık: <b>${mesafeKm} km</b> <br> 🚶‍♂️ Yürüme: <b>~${sureDk} dk</b>`;
-        });
-      }
+  if (!kulkonum) {
+    document.getElementById("msj").innerText =
+      "Rota oluşturmak için önce konumunuzu paylaşmalısınız.";
+    return;
+  }
+
+  const baslangic = kulkonum.getLatLng();
+
+  // Önceki rota kontrolünü kaldır.
+  if (rotaKontrol) {
+    map.removeControl(rotaKontrol);
+    rotaKontrol = null;
+  }
+
+  const mesafeKutusu = document.getElementById("mesafe-bilgisi");
+
+  mesafeKutusu.style.display = "block";
+  mesafeKutusu.innerHTML = "Alternatif rotalar hesaplanıyor...";
+
+  // Yürüyüş rotası servisi.
+  const yuruyusRouter = L.Routing.osrmv1({
+    serviceUrl:
+      "https://routing.openstreetmap.de/routed-foot/route/v1",
+    profile: "driving",
+    timeout: 30000
+  });
+
+  rotaKontrol = L.Routing.control({
+    router: yuruyusRouter,
+
+    waypoints: [
+      L.latLng(baslangic.lat, baslangic.lng),
+      L.latLng(lat, lng)
+    ],
+
+    routeWhileDragging: false,
+    addWaypoints: false,
+    show: false,
+
+    // Alternatif rotaları göster.
+    showAlternatives: true,
+    fitSelectedRoutes: true,
+
+    // Ana rota.
+    lineOptions: {
+      styles: [
+        {
+          color: "#2878d0",
+          opacity: 0.9,
+          weight: 7
+        }
+      ]
+    },
+
+    // Alternatif rotalar.
+    altLineOptions: {
+      styles: [
+        {
+          color: "#8e44ad",
+          opacity: 0.7,
+          weight: 5
+        }
+      ]
     }
+
+  }).addTo(map);
+
+  // Rotalar bulunduğunda karşılaştır.
+  rotaKontrol.on("routesfound", function(e) {
+
+    const rotalar = e.routes;
+
+    if (!rotalar || rotalar.length === 0) {
+      mesafeKutusu.innerHTML = "Uygun rota bulunamadı.";
+      return;
+    }
+
+    const karsilastirma = rotalar.map((rota, index) => {
+
+      const mesafeKm =
+        rota.summary.totalDistance / 1000;
+
+      const sureDk =
+        Math.round(rota.summary.totalTime / 60);
+
+      return {
+        index: index,
+        mesafe: mesafeKm,
+        sure: sureDk,
+        koordinatlar: rota.coordinates
+      };
+    });
+
+    // En kısa mesafeli rotayı belirle.
+    const enKisa = [...karsilastirma]
+      .sort((a, b) => a.mesafe - b.mesafe)[0];
+
+    // Rota karşılaştırma ekranı.
+    let html = `
+      <div style="text-align:left">
+        <strong>🛣️ Alternatif Rota Karşılaştırması</strong>
+        <p style="font-size:12px;color:#777">
+          ${rotalar.length} alternatif rota bulundu.
+        </p>
+    `;
+
+    karsilastirma.forEach((rota, index) => {
+
+      const enKisaMi = rota.index === enKisa.index;
+
+      html += `
+        <div style="
+          padding:10px;
+          margin:8px 0;
+          border:1px solid #e1e7ee;
+          border-radius:10px;
+          background:${enKisaMi ? "#eef5ff" : "#fff"};
+          text-align:left;
+        ">
+
+          <strong>
+            ${index + 1}. Rota
+            ${enKisaMi ? " ⭐ En Kısa" : ""}
+          </strong>
+
+          <div style="font-size:13px;margin-top:6px">
+            📍 ${rota.mesafe.toFixed(2)} km
+            <br>
+            🚶 ~${rota.sure} dakika
+          </div>
+
+        </div>
+      `;
+    });
+
+    html += `
+        <small style="color:#888">
+          Mesafe ve süreler rota servisinin tahminleridir.
+          Güvenlik puanları henüz hesaplanmamaktadır.
+        </small>
+      </div>
+    `;
+
+    mesafeKutusu.innerHTML = html;
+
+  });
+
+  rotaKontrol.on("routingerror", function(e) {
+    console.error("Rota hesaplama hatası:", e.error);
+
+    mesafeKutusu.innerHTML =
+      "Rotalar hesaplanamadı. İnternet bağlantınızı kontrol edin.";
+  });
+}
+
+
+    if (!yanit.ok) {
+      throw new Error("Yaya rota servisi yanıt vermedi.");
+    }
+
+    const veri = await yanit.json();
+
+    const rota = veri.routes?.[0];
+
+    if (!rota || !rota.geometry?.coordinates?.length) {
+      throw new Error("Uygun yaya rotası bulunamadı.");
+    }
+
+    // Valhalla koordinatları [boylam, enlem] verir.
+    // Leaflet ise [enlem, boylam] kullanır.
+    const koordinatlar = rota.geometry.coordinates.map(
+      nokta => [nokta[1], nokta[0]]
+    );
+
+    // Yeni yaya rotasını haritaya çiz
+    rotaKontrol = L.polyline(koordinatlar, {
+      color: "#007bff",
+      opacity: 0.9,
+      weight: 6
+    }).addTo(map);
+
+    // Rotanın tamamını ekrana sığdır
+    map.fitBounds(rotaKontrol.getBounds(), {
+      padding: [50, 50]
+    });
+
+    // Gerçek rota mesafesi ve tahmini yürüyüş süresi
+    const mesafeKm = (rota.distance / 1000).toFixed(2);
+    const sureDk = Math.round(rota.duration / 60);
+
+    mesafeKutusu.innerHTML =
+      `📍 Uzaklık: <b>${mesafeKm} km</b><br>
+       🚶 Yürüyüş: <b>~${sureDk} dakika</b>`;
+
+    document.getElementById('msj').innerText =
+      "Yaya rotanız oluşturuldu!";
+
+  } catch (hata) {
+
+    console.error("Yaya rota hatası:", hata);
+
+    mesafeKutusu.textContent =
+      "Yaya rotası oluşturulamadı. Lütfen tekrar deneyin.";
+
+  }
+}
+
 
     //Haritaya Tıklayınca Hedef Koyma
     map.on('click', function(e) {
