@@ -751,6 +751,457 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
 }
 
+
+/* =========================================================
+   HATA DÜZELTMELERİ - ROTA, İŞLETMELER, HESAP VE BİLGİ PENCERELERİ
+   ========================================================= */
+
+/* Rota seçenekleri tek panelde görünür; kullanıcı başlat butonunu
+   bulmak için panel içinde aşağı kaydırmak zorunda kalmaz. */
+.search-panel.route-mode {
+    max-height: min(620px, calc(100dvh - 32px));
+    overflow-y: auto;
+}
+.search-panel.route-mode .hint,
+.search-panel.route-mode .legend {
+    display: none;
+}
+.routes {
+    max-height: none;
+    overflow: visible;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+.route-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.route-heading h4 {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.25;
+}
+.route-heading small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 10px;
+}
+.icon-close {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: #596779;
+    font-size: 22px;
+    line-height: 1;
+}
+.route-card {
+    padding: 8px 10px;
+    margin: 6px 0;
+    border-radius: 10px;
+}
+.route-top {
+    font-size: 12px;
+}
+.route-meta {
+    font-size: 10px;
+    line-height: 1.32;
+    margin-top: 3px;
+}
+.score {
+    font-size: 14px;
+}
+.route-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(105px, .8fr);
+    gap: 8px;
+    margin-top: 9px;
+}
+.route-actions .btn {
+    min-height: 43px;
+    padding: 9px 10px;
+    font-size: 12px;
+    white-space: normal;
+}
+.search-panel.route-mode #routeCards {
+    max-height: none;
+    overflow: visible;
+}
+
+/* İşletmeler harita uzaklığına göre kademeli görünür:
+   uzakta gizli, yaklaşınca yuvarlak simge, yakından sınırlı sayıda isim. */
+.leaflet-div-icon.place-icon {
+    overflow: visible;
+}
+.place-marker {
+    position: relative;
+    transition: width .18s ease, height .18s ease, box-shadow .18s ease;
+}
+.place-marker .marker-name {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    display: block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0;
+    border-radius: 7px;
+    background: rgba(255,255,255,.96);
+    color: #34465b;
+    box-shadow: 0 2px 8px rgba(35,52,72,.16);
+    font-size: 10px;
+    font-weight: 650;
+    transition: max-width .2s ease, opacity .2s ease, transform .2s ease, padding .2s ease;
+    pointer-events: none;
+}
+.place-marker.label-visible .marker-name {
+    max-width: 150px;
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+    padding: 4px 7px;
+}
+.leaflet-marker-icon.place-icon.marker-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* İşletme bilgi penceresi: başlık, kategori, saat ve eylemler dengeli. */
+.leaflet-popup-content-wrapper {
+    border-radius: 15px;
+}
+.leaflet-popup-content {
+    width: 238px !important;
+    max-width: calc(100vw - 72px);
+    margin: 13px 14px;
+}
+.popup {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-family: Inter, system-ui, sans-serif;
+    color: #263548;
+}
+.popup h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.popup .muted {
+    display: inline-block;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #f1f5f8;
+    color: #637286;
+    font-size: 10px;
+}
+.popup-stat {
+    padding: 9px 10px;
+    margin: 9px 0;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.55;
+}
+.popup .btn {
+    min-height: 39px;
+    margin-top: 6px !important;
+    padding: 9px 10px;
+    font-size: 12px;
+}
+
+/* Oturum bildirimi uygulamanın içinde görünür; tarayıcı alert'i kullanılmaz. */
+.app-toast {
+    display: none;
+    position: absolute;
+    z-index: 1200;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(420px, calc(100vw - 28px));
+    padding: 12px 16px;
+    border: 1px solid #cfe5d8;
+    border-radius: 12px;
+    background: #f0faf4;
+    color: #176b43;
+    box-shadow: 0 8px 26px rgba(30,60,45,.16);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+.app-toast.error {
+    border-color: #f0d0d2;
+    background: #fff5f5;
+    color: #a43f4b;
+}
+.app-toast.info {
+    border-color: #d8e4f2;
+    background: #f4f8fd;
+    color: #365f8c;
+}
+
+/* Giriş yapan kullanıcı: renkli baş harf avatarı. */
+#accountButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+}
+#accountButton .account-avatar {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #347dba, #25845f);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    box-shadow: 0 2px 7px rgba(35,90,115,.22);
+}
+#accountButton .account-label {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+/* Profil ve hesap panellerini boş metin yerine düzenli kartlara dönüştürür. */
+.account-panel {
+    width: min(330px, calc(100vw - 28px));
+    padding: 0;
+    border-radius: 16px;
+}
+.account-panel-inner {
+    padding: 16px;
+}
+.account-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.account-panel-head h3 {
+    margin: 0;
+    font-size: 16px;
+}
+.account-panel-close {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: #64748b;
+    font-size: 19px;
+}
+.profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #eef6fb, #eff8f2);
+    margin-bottom: 12px;
+}
+.profile-avatar {
+    display: flex;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #347dba, #25845f);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+}
+.profile-name {
+    font-size: 14px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.profile-email {
+    margin-top: 3px;
+    color: #66768a;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+.profile-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 2px;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 12px;
+}
+.profile-detail span:first-child {
+    color: #778598;
+}
+.profile-detail strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.profile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 13px;
+}
+.profile-actions .btn {
+    min-height: 39px;
+    padding: 8px;
+    font-size: 11px;
+}
+.account-menu {
+    min-width: 230px;
+    border-radius: 13px;
+    padding: 8px;
+}
+.account-menu button {
+    min-height: 42px;
+    font-size: 13px;
+}
+.account-menu button + button {
+    margin-top: 3px;
+}
+
+/* Telefonlarda rota başlatma ve hedef temizleme butonları daima görünür. */
+@media (max-width: 600px) {
+    .search-panel.route-mode {
+        top: 62px;
+        max-height: min(68dvh, 590px);
+        overflow-y: auto;
+    }
+    .route-card {
+        padding: 7px 9px;
+        margin: 5px 0;
+    }
+    .route-meta {
+        font-size: 9px;
+        line-height: 1.28;
+    }
+    .route-actions {
+        grid-template-columns: 1.2fr .8fr;
+        position: sticky;
+        bottom: -1px;
+        padding-top: 7px;
+        background: rgba(255,255,255,.97);
+    }
+    .route-actions .btn {
+        min-height: 44px;
+        font-size: 11px;
+    }
+    .app-toast {
+        top: 58px;
+        font-size: 12px;
+    }
+    .account-panel {
+        right: 0;
+        max-height: 70dvh;
+        overflow-y: auto;
+    }
+    .place-marker.label-visible .marker-name {
+        max-width: 112px;
+        font-size: 9px;
+    }
+    .leaflet-popup-content {
+        width: 220px !important;
+    }
+}
+
+
+.auth-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.auth-head h3 {
+    margin: 0 0 4px;
+}
+.auth-head p,
+.account-help {
+    margin: 0;
+    color: #778598;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.auth-switch {
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid #edf1f5;
+    color: #748196;
+    text-align: center;
+    font-size: 11px;
+}
+.auth-switch button {
+    border: 0;
+    background: transparent;
+    color: #2876ae;
+    font-weight: 750;
+    cursor: pointer;
+}
+.my-reviews-list {
+    display: grid;
+    gap: 9px;
+    max-height: 52vh;
+    overflow-y: auto;
+}
+.my-review-card {
+    padding: 11px;
+    border: 1px solid #edf1f5;
+    border-radius: 11px;
+    background: #fbfcfd;
+}
+.my-review-card strong {
+    display: block;
+    font-size: 12px;
+}
+.my-review-score {
+    margin-top: 5px;
+    color: #287b59;
+    font-size: 11px;
+    font-weight: 700;
+}
+.my-review-card p {
+    margin: 7px 0;
+    color: #596779;
+    font-size: 11px;
+    line-height: 1.45;
+}
+.my-review-card small {
+    color: #91a0b1;
+    font-size: 10px;
+}
+.empty-state {
+    padding: 20px 12px;
+    border-radius: 11px;
+    background: #f6f8fa;
+    color: #66768a;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
 </style>
 </head>
 <body>
@@ -770,7 +1221,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="search-wrap"><input id="searchInput" type="search" placeholder="İşletme, kafe, market veya kategori ara..." autocomplete="off" aria-label="İşletme ara"><button class="clear-search" id="clearSearch" aria-label="Aramayı temizle">×</button></div>
   <ul id="searchResults"></ul>
   <div class="hint" id="searchHint">Haritada bir noktaya dokunarak hedef seçebilir veya işletme arayabilirsiniz.</div>
-  <div id="routeArea" class="routes"><h4>Güvenli rota alternatifleri</h4><div id="routeCards"></div><button id="startRoute" class="btn green full" disabled>Seçili rotayı başlat</button></div>
+  <div id="routeArea" class="routes">
+    <div class="route-heading">
+        <div>
+            <h4>Güvenli rota alternatifleri</h4>
+            <small>En fazla 3 yaya rotasını karşılaştırın.</small>
+        </div>
+        <button type="button" id="clearTarget" class="icon-close" aria-label="Hedefi temizle" title="Hedefi temizle">×</button>
+    </div>
+    <div id="routeCards"></div>
+    <div class="route-actions">
+        <button id="startRoute" class="btn green" disabled>Seçili rotayı başlat</button>
+        <button id="clearTargetText" class="btn secondary">Hedefi temizle</button>
+    </div>
+</div>
   <div class="legend"><span><i class="dot open"></i>Açık</span><span><i class="dot closed"></i>Kapalı</span><span><i class="dot unknown"></i>Saat bilinmiyor</span><span>☕ Kafe · 🍴 Yeme-içme · ✚ Sağlık · 🛒 Market</span></div>
 </section>
 
@@ -783,6 +1247,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="panel account-panel" id="accountPanel"></div>
 </div>
 <div class="panel auth" id="authPanel"></div>
+<div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 <div class="status" id="status">Konumunuz alınıyor…</div>
 <aside class="panel visible-list" id="visibleList"><h4>Bu alandaki işletmeler</h4><div id="visibleItems"></div></aside>
 <div class="panel navbar" id="navbar"><div><strong id="navTitle">Rota aktif</strong><small id="navSubtitle"></small></div><button class="btn danger" id="endNavigation">Rotayı bitir</button></div>
@@ -803,6 +1268,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <!-- Supabase JS: veritabanı ve kullanıcı oturumu bağlantısı -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
 "use strict";
 /* Supabase: publishable/anon anahtarı istemci tarafında kullanılabilir.
    Veritabanında RLS açık olmalı; service_role anahtarını ASLA buraya koymayın. */
@@ -1201,6 +1667,53 @@ name){
 /* 5. Harita verilerini yükler ve işletme işaretçilerini oluşturur.
  * JSON dosyaları okunur; işletmeler haritaya yerleştirilir.
  */
+
+/*
+ * İşletme kalabalığını azaltmak için yakınlaştırma seviyesine göre görünüm:
+ * zoom < 14: işletme işaretçileri gizli
+ * zoom 14-15: yalnızca küçük kategori simgeleri
+ * zoom 16: merkeze yakın en fazla 10 işletmenin adı
+ * zoom 17: en fazla 22 işletmenin adı
+ * zoom 18+: en fazla 36 işletmenin adı
+ */
+function updateBusinessMarkerVisibility() {
+    if (!businessMarkers.length) return;
+
+    const zoom = map.getZoom();
+    const bounds = map.getBounds();
+    const center = map.getCenter();
+    const visible = businessMarkers
+        .filter(marker => bounds.contains(marker.getLatLng()))
+        .map(marker => ({
+            marker,
+            distance: distanceKm(
+                [center.lat, center.lng],
+                [marker.getLatLng().lat, marker.getLatLng().lng]
+            )
+        }))
+        .sort((a, b) => a.distance - b.distance);
+
+    const labelLimit = zoom >= 18 ? 36 : zoom >= 17 ? 22 : zoom >= 16 ? 10 : 0;
+    const labelMarkers = new Set(
+        zoom >= 16 ? visible.slice(0, labelLimit).map(item => item.marker) : []
+    );
+
+    businessMarkers.forEach(marker => {
+        const inBounds = bounds.contains(marker.getLatLng());
+        const shouldShow = zoom >= 14 && inBounds;
+        marker.setOpacity(shouldShow ? 1 : 0);
+
+        const iconElement = marker.getElement();
+        if (iconElement) {
+            iconElement.classList.toggle("marker-hidden", !shouldShow);
+            const markerBody = iconElement.querySelector(".place-marker");
+            if (markerBody) {
+                markerBody.classList.toggle("label-visible", labelMarkers.has(marker));
+            }
+        }
+    });
+}
+
 async function loadMapData(){
     try{
         const [placeData,
@@ -1230,7 +1743,7 @@ async function loadMapData(){
             const stateClass=state===true?"open":state===false?"closed":"unknown";
             const markerIcon=L.divIcon({
                 className:"leaflet-div-icon place-icon",
-                html:`<span class="place-marker ${stateClass}" title="${escapeHTML(categoryInfo.label)}"><span class="symbol">${categoryInfo.symbol}</span></span>`,
+                html:`<span class="place-marker ${stateClass}" title="${escapeHTML(categoryInfo.label)}"><span class="symbol">${categoryInfo.symbol}</span><span class="marker-name">${escapeHTML(p.isim||categoryInfo.label)}</span></span>`,
                 iconSize:[20,
                 20],
                 iconAnchor:[10,
@@ -1253,17 +1766,12 @@ async function loadMapData(){
                 loadPlaceReviews(p);
             }
             );
-            marker.bindTooltip(`${escapeHTML(p.isim||"İşletme")} · ${escapeHTML(categoryInfo.label)}`,
-            {
-                direction:"top",
-                offset:[0,
-                -8]
-            }
-            );
+            /* İşletme isimleri zoom seviyesine göre marker içinde kademeli gösterilir. */
             marker._place=p;
             businessMarkers.push(marker);
         }
         );
+        updateBusinessMarkerVisibility();
         updateVisibleList();
         updateBusinessScores();
     } catch(e){
@@ -1437,452 +1945,669 @@ shortestDistance){
  * Hedef seçilince işletme listesi gizlenir; Valhalla'dan
  * en fazla üç alternatif rota istenir.
  */
-async function chooseTarget(lat,
-lon,
-name="Seçilen nokta"){
-    if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
-    $("visibleList").style.display="none";
-    if(!currentPosition()||!gpsReady){
-        setStatus("Rota için konumunuz gerekli. Konum iznini açıp birkaç saniye bekleyin.");
+
+/*
+ * Hedef seçildiğinde işletme listesini kapatır, eski rotayı temizler ve
+ * Valhalla'dan en fazla üç yaya rotası alternatifi ister.
+ */
+async function chooseTarget(lat, lon, name = "Seçilen nokta") {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+    if (!currentPosition() || !gpsReady) {
+        setStatus("Rota oluşturmak için konum izni gerekli. Konum iznini açıp tekrar deneyin.");
         startGPS();
         return;
     }
-    if(targetMarker)map.removeLayer(targetMarker);
-    targetMarker=L.marker([lat,
-    lon]).addTo(map).bindPopup(`<b>${escapeHTML(name)}</b>`).openPopup();
-    $("routeArea").style.display="block";
-    $("routeCards").textContent="Alternatif yaya rotaları hesaplanıyor…";
-    $("startRoute").disabled=true;
-    routeLayers.forEach(l=>map.removeLayer(l));
-    routeLayers=[];
-    routeResults=[];
-    setStatus("Yaya rotaları ve çevresel güvenlik göstergeleri analiz ediliyor…");
-    try{
-        const start=currentPosition();
-        const response=await fetch("https://valhalla1.openstreetmap.de/route",
-        {
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json"
-            }
-            ,
-            body:JSON.stringify({
-                locations:[{
-                    lat:start.lat,
-                    lon:start.lng,
-                    type:"break"
-                }
-                ,
-                {
-                    lat,
-                    lon,
-                    type:"break"
-                }
+
+    clearSelectedTarget({ keepSearch: true, updateList: false });
+
+    $("visibleList").style.display = "none";
+    $("searchPanel").classList.add("route-mode");
+    $("routeArea").style.display = "block";
+    $("routeCards").textContent = "Alternatif yaya rotaları hesaplanıyor…";
+    $("startRoute").disabled = true;
+
+    targetMarker = L.marker([lat, lon]).addTo(map)
+        .bindPopup(`<b>${escapeHTML(name)}</b>`);
+
+    setStatus("Yaya rotaları ve çevresel göstergeler analiz ediliyor…");
+
+    try {
+        const start = currentPosition();
+        const response = await fetch("https://valhalla1.openstreetmap.de/route", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                locations: [
+                    { lat: start.lat, lon: start.lng, type: "break" },
+                    { lat, lon, type: "break" }
                 ],
-                costing:"pedestrian",
-                alternates:2,
-                costing_options:{
-                    pedestrian:{
-                        walking_speed:5,
-                        walkway_factor:1,
-                        sidewalk_factor:1,
-                        alley_factor:2,
-                        driveway_factor:5
+                costing: "pedestrian",
+                alternates: 2,
+                costing_options: {
+                    pedestrian: {
+                        walking_speed: 5,
+                        walkway_factor: 1,
+                        sidewalk_factor: 1,
+                        alley_factor: 2,
+                        driveway_factor: 5
                     }
-                }
-                ,
-                directions_options:{
-                    units:"kilometers"
-                }
-                ,
-                format:"osrm",
-                shape_format:"geojson"
-            }
-            )
-        }
-        );
-        if(!response.ok)throw Error(`Rota servisi HTTP ${response.status}`);
-        const data=await response.json(),
-        routes=(data.routes||[]).filter(r=>r.geometry?.coordinates?.length);
-        if(!routes.length)throw Error("Bu hedef için yaya rotası bulunamadı.");
-        const shortest=Math.min(...routes.map(r=>Number(r.distance)));
-        routeResults=routes.map(r=>{
-            const coords=r.geometry.coordinates.map(c=>[c[1],
-            c[0]]);
+                },
+                directions_options: { units: "kilometers" },
+                format: "osrm",
+                shape_format: "geojson"
+            })
+        });
+
+        if (!response.ok) throw Error(`Rota servisi HTTP ${response.status}`);
+
+        const data = await response.json();
+        const routes = (data.routes || [])
+            .filter(route => route.geometry?.coordinates?.length)
+            .slice(0, 3);
+
+        if (!routes.length) throw Error("Bu hedef için yaya rotası bulunamadı.");
+
+        const shortest = Math.min(...routes.map(route => Number(route.distance)));
+        routeResults = routes.map(route => {
+            const coords = route.geometry.coordinates.map(coord => [coord[1], coord[0]]);
             return {
-                route:r,
+                route,
                 coords,
-                analysis:routeSafety(coords,
-                Number(r.distance),
-                shortest)
-            }
-            ;
-        }
-        ).sort((a,
-        b)=>b.analysis.score-a.analysis.score);
-        $("routeCards").innerHTML="";
-        routeResults.forEach((item,
-        i)=>{
-            const line=L.polyline(item.coords,
-            {
-                color:i===0?"#16845b":"#8492a4",
-                weight:i===0?7:5,
-                opacity:i===0?.95:.65,
-                dashArray:i===0?null:"7 7"
-            }
-            ).addTo(map);
-            line.on("click",
-            ()=>selectRoute(i));
+                analysis: routeSafety(coords, Number(route.distance), shortest)
+            };
+        }).sort((a, b) => b.analysis.score - a.analysis.score);
+
+        $("routeCards").innerHTML = "";
+
+        routeResults.forEach((item, index) => {
+            const line = L.polyline(item.coords, {
+                color: index === 0 ? "#16845b" : "#8492a4",
+                weight: index === 0 ? 7 : 5,
+                opacity: index === 0 ? .95 : .65,
+                dashArray: index === 0 ? null : "7 7"
+            }).addTo(map);
+
+            line.on("click", () => selectRoute(index));
             routeLayers.push(line);
-            const card=document.createElement("button");
-            card.type="button";
-            card.className="route-card"+(i===0?" selected":"");
-            card.dataset.index=i;
-            const km=(item.route.distance/1000).toFixed(2),
-            mins=Math.max(1,
-            Math.round(item.route.duration/60)),
-            a=item.analysis;
-            const title=i===0?"En yüksek güvenlik puanı":`Alternatif ${i+1}`;
-            card.innerHTML=`<div class="route-top"><span>${title}</span><span class="score">${a.score}/100</span></div><div class="route-meta">🚶 ${mins} dk · ${km} km<br>🟢 ${a.open} açık işletme · 🛣 %${a.mainPct} ana cadde<br>🛡 ${a.reviewAverage===null?"Yeterli yorum verisi yok":a.reviewAverage.toFixed(1)+"/5 ortalama güvenlik ("+a.reviewCount+" işletme)"}<br><span>Yakın işletme: ${a.nearbyCount} · Saat bilgisi belirsiz: ${a.unknown}</span></div>`;
-            card.addEventListener("click",
-            ()=>selectRoute(i));
+
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "route-card" + (index === 0 ? " selected" : "");
+            card.dataset.index = index;
+
+            const km = (item.route.distance / 1000).toFixed(2);
+            const minutes = Math.max(1, Math.round(item.route.duration / 60));
+            const analysis = item.analysis;
+            const title = index === 0 ? "En yüksek güvenlik puanı" : `Alternatif ${index + 1}`;
+
+            card.innerHTML = `
+                <div class="route-top">
+                    <span>${title}</span>
+                    <span class="score">${analysis.score}/100</span>
+                </div>
+                <div class="route-meta">
+                    🚶 ${minutes} dk · ${km} km
+                    &nbsp;|&nbsp; 🟢 ${analysis.open} açık işletme
+                    &nbsp;|&nbsp; 🛣 %${analysis.mainPct} ana cadde
+                    <br>
+                    🛡 ${analysis.reviewAverage === null
+                        ? "Yeterli yorum verisi yok"
+                        : analysis.reviewAverage.toFixed(1) + "/5 güvenlik (" + analysis.reviewCount + " işletme)"}
+                </div>`;
+            card.addEventListener("click", () => selectRoute(index));
             $("routeCards").append(card);
-        }
-        );
-        $("startRoute").disabled=false;
+        });
+
+        $("startRoute").disabled = false;
         selectRoute(0);
-        map.fitBounds(L.featureGroup(routeLayers).getBounds(),
-        {
-            padding:[55,
-            55]
-        }
-        );
-        setStatus(`${routes.length} alternatif rota bulundu. Puanları karşılaştırıp birini seçin.`);
-    } catch(e){
-        console.error(e);
-        $("routeCards").textContent=e.message.includes("Failed to fetch")?"Rota servisine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.":"Rota oluşturulamadı: "+e.message;
+
+        const bounds = L.featureGroup(routeLayers).getBounds();
+        map.fitBounds(bounds, { padding: [55, 55] });
+
+        setStatus(`${routeResults.length} rota alternatifi bulundu. Birini seçip başlatabilirsiniz.`);
+    } catch (error) {
+        console.error(error);
+        $("routeCards").textContent = error.message.includes("Failed to fetch")
+            ? "Rota servisine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
+            : "Rota oluşturulamadı: " + error.message;
+        $("startRoute").disabled = true;
         setStatus("Rota hesaplama tamamlanamadı.");
     }
 }
-/* Kullanıcının seçtiği rotayı haritada vurgular. */
-function selectRoute(index){
-    selectedRoute=index;
-    routeLayers.forEach((l,
-    i)=>{
-        const active=i===index;
-        l.setStyle({
-            color:active?"#16845b":"#8492a4",
-            weight:active?7:5,
-            opacity:active?.95:.5,
-            dashArray:active?null:"7 7"
-        }
-        );
-        if(active)l.bringToFront();
-    }
-    );
-    document.querySelectorAll(".route-card").forEach((c,
-    i)=>c.classList.toggle("selected",
-    i===index));
+
+function selectRoute(index) {
+    if (!routeResults[index]) return;
+    selectedRoute = index;
+
+    routeLayers.forEach((layer, layerIndex) => {
+        const active = layerIndex === index;
+        layer.setStyle({
+            color: active ? "#16845b" : "#8492a4",
+            weight: active ? 7 : 5,
+            opacity: active ? .95 : .5,
+            dashArray: active ? null : "7 7"
+        });
+        if (active) layer.bringToFront();
+    });
+
+    document.querySelectorAll(".route-card").forEach((card, cardIndex) => {
+        card.classList.toggle("selected", cardIndex === index);
+    });
 }
-$("startRoute").addEventListener("click",
-()=>{
-    const item=routeResults[selectedRoute];
-    if(!item)return;
-    navigating=true;
-    routeLayers.forEach((l,
-    i)=>{
-        if(i!==selectedRoute)map.removeLayer(l);
-    }
-    );
-    routeLayers=routeLayers[selectedRoute]?[routeLayers[selectedRoute]]:[];
-    const km=(item.route.distance/1000).toFixed(2),
-    mins=Math.max(1,
-    Math.round(item.route.duration/60));
-    $("searchPanel").style.display="none";
-    $("visibleList").style.display="none";
-    $("navbar").style.display="flex";
-    $("navTitle").textContent=`🚶 ${mins} dk · ${km} km · 🛡 ${item.analysis.score}/100`;
-    $("navSubtitle").textContent=`${item.analysis.open} açık işletme · %${item.analysis.mainPct} ana cadde`;
-    hideStatus();
-    map.fitBounds(routeLayers[0].getBounds(),
-    {
-        padding:[60,
-        60]
-    }
-    );
-}
-);
-$("endNavigation").addEventListener("click",
-()=>{
-    navigating=false;
-    routeLayers.forEach(l=>map.removeLayer(l));
-    routeLayers=[];
-    routeResults=[];
-    if(targetMarker){
+
+/* Hedefi temizlemek rota katmanlarını, hedef pinini ve rota panelini sıfırlar. */
+function clearSelectedTarget(options = {}) {
+    const keepSearch = options.keepSearch === true;
+    const updateList = options.updateList !== false;
+
+    routeLayers.forEach(layer => map.removeLayer(layer));
+    routeLayers = [];
+    routeResults = [];
+    selectedRoute = 0;
+
+    if (targetMarker) {
         map.removeLayer(targetMarker);
-        targetMarker=null;
+        targetMarker = null;
     }
-    $("navbar").style.display="none";
-    $("searchPanel").style.display="block";
-    $("routeArea").style.display="none";
+
+    $("routeCards").innerHTML = "";
+    $("routeArea").style.display = "none";
+    $("startRoute").disabled = true;
+    $("searchPanel").classList.remove("route-mode");
+
+    if (!keepSearch) {
+        $("searchInput").value = "";
+        $("searchResults").innerHTML = "";
+        $("searchHint").textContent = "Haritada bir nokta seçebilir veya işletme arayabilirsiniz.";
+    }
+
+    if (updateList && !navigating) updateVisibleList();
+    hideStatus();
+}
+
+$("clearTarget").addEventListener("click", () => {
+    clearSelectedTarget();
+    setStatus("Hedef temizlendi. Yeni bir konum seçebilirsiniz.");
+});
+$("clearTargetText").addEventListener("click", () => {
+    clearSelectedTarget();
+    setStatus("Hedef temizlendi. Yeni bir konum seçebilirsiniz.");
+});
+
+$("startRoute").addEventListener("click", () => {
+    const item = routeResults[selectedRoute];
+    if (!item) return;
+
+    navigating = true;
+    routeLayers.forEach((layer, index) => {
+        if (index !== selectedRoute) map.removeLayer(layer);
+    });
+    routeLayers = routeLayers[selectedRoute] ? [routeLayers[selectedRoute]] : [];
+
+    const km = (item.route.distance / 1000).toFixed(2);
+    const minutes = Math.max(1, Math.round(item.route.duration / 60));
+
+    $("searchPanel").style.display = "none";
+    $("visibleList").style.display = "none";
+    $("navbar").style.display = "flex";
+    $("navTitle").textContent = `🚶 ${minutes} dk · ${km} km · 🛡 ${item.analysis.score}/100`;
+    $("navSubtitle").textContent = `${item.analysis.open} açık işletme · %${item.analysis.mainPct} ana cadde`;
+
+    hideStatus();
+    map.fitBounds(routeLayers[0].getBounds(), { padding: [60, 60] });
+});
+
+$("endNavigation").addEventListener("click", () => {
+    navigating = false;
+    $("navbar").style.display = "none";
+    $("searchPanel").style.display = "block";
+    clearSelectedTarget({ keepSearch: false, updateList: false });
     setStatus("Navigasyon sona erdi. Yeni bir hedef seçebilirsiniz.");
     updateVisibleList();
-}
-);
+});
 /* 9. Hedef arama kutusu ve sonuç listesinin yönetimi. */
-function updateSearch(){
-    const q=$("searchInput").value.trim().toLocaleLowerCase("tr-TR"),
-    list=$("searchResults");
-    list.innerHTML="";
-    if(!q){
-        $("searchHint").textContent="Haritada bir noktaya dokunarak hedef seçebilir veya işletme arayabilirsiniz.";
+
+function updateSearch() {
+    const query = $("searchInput").value.trim().toLocaleLowerCase("tr-TR");
+    const list = $("searchResults");
+    list.innerHTML = "";
+
+    if (!query) {
+        $("searchHint").textContent = "Haritada bir nokta seçebilir veya işletme arayabilirsiniz.";
         return;
     }
-    const found=businesses.filter(p=>`${p.isim||""} ${p.kategori||""}`.toLocaleLowerCase("tr-TR").includes(q)).slice(0,
-    20);
-    $("searchHint").textContent=found.length?`${found.length} eşleşen işletme`:"Eşleşen işletme bulunamadı.";
-    found.forEach(p=>{
-        const li=document.createElement("li"),
-        name=document.createElement("span"),
-        tag=document.createElement("small");
-        name.textContent=p.isim||"İsimsiz işletme";
-        const state=p._open;
-        tag.textContent=state===true?"Açık":state===false?"Kapalı":"Saat bilinmiyor";
-        li.append(name,
-        tag);
-        li.addEventListener("click",
-        ()=>{
-            const lat=+p.lat,
-            lon=+p.lon;
-            $("searchInput").value=p.isim||"";
-            $("searchResults").innerHTML="";
-            map.setView([lat,
-            lon],
-            17);
-            const m=businessMarkers.find(x=>x._place===p);
-            if(m)m.openPopup();
-            chooseTarget(lat,
-            lon,
-            p.isim||"İşletme");
-        }
-        );
-        list.append(li);
-    }
-    );
+
+    const gpsOrigin = currentPosition();
+    const origin = gpsOrigin || map.getCenter();
+    const found = businesses
+        .filter(place => `${place.isim || ""} ${place.kategori || ""}`.toLocaleLowerCase("tr-TR").includes(query))
+        .map(place => ({
+            place,
+            distance: distanceKm(
+                [origin.lat, origin.lng],
+                [+place.lat, +place.lon]
+            )
+        }))
+        .filter(item => Number.isFinite(item.distance))
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 20);
+
+    $("searchHint").textContent = found.length
+        ? `${found.length} eşleşen işletme · yaklaşık uzaklık`
+        : "Eşleşen işletme bulunamadı.";
+
+    found.forEach(({ place, distance }) => {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        const detail = document.createElement("small");
+
+        name.textContent = place.isim || "İsimsiz işletme";
+        const state = place._open;
+        const statusText = state === true ? "Açık" : state === false ? "Kapalı" : "Saat bilinmiyor";
+        const distanceText = distance < 1
+            ? `${Math.round(distance * 1000)} m`
+            : `${distance.toFixed(1)} km`;
+        detail.textContent = `${distanceText} · ${statusText}`;
+        detail.title = gpsOrigin
+            ? "Mevcut konumunuzdan kuş uçuşu yaklaşık uzaklık"
+            : "Harita merkezinden kuş uçuşu yaklaşık uzaklık";
+
+        item.append(name, detail);
+        item.addEventListener("click", () => {
+            const lat = Number(place.lat);
+            const lon = Number(place.lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+            $("searchInput").value = place.isim || "";
+            $("searchResults").innerHTML = "";
+            map.setView([lat, lon], 17);
+            chooseTarget(lat, lon, place.isim || "İşletme");
+        });
+        list.append(item);
+    });
 }
-$("searchInput").addEventListener("input",
-updateSearch);
-$("clearSearch").addEventListener("click",
-()=>{
-    $("searchInput").value="";
-    $("searchResults").innerHTML="";
+
+$("searchInput").addEventListener("input", updateSearch);
+$("clearSearch").addEventListener("click", () => {
+    $("searchInput").value = "";
+    $("searchResults").innerHTML = "";
     updateSearch();
-}
-);
-map.on("click",
-e=>{
-    if(!navigating)chooseTarget(e.latlng.lat,
-    e.latlng.lng,
-    "Seçilen nokta");
-}
-);
-/* Harita alanında görünen işletmeleri listeye aktarır. */
-function updateVisibleList(){
-    if(navigating||map.getZoom()<16){
-        $("visibleList").style.display="none";
+});
+
+map.on("click", event => {
+    if (!navigating) chooseTarget(event.latlng.lat, event.latlng.lng, "Seçilen nokta");
+});
+
+/* Hedef seçilmişse işletme listesi kesinlikle gösterilmez.
+   Böylece map.fitBounds kaynaklı moveend olayları paneli geri açamaz. */
+function updateVisibleList() {
+    if (navigating || targetMarker || routeResults.length || map.getZoom() < 16) {
+        $("visibleList").style.display = "none";
         return;
     }
-    const b=map.getBounds(),
-    c=map.getCenter();
-    const items=businesses.filter(p=>b.contains([+p.lat,
-    +p.lon])).map(p=>({
-        p,
-        d:distanceKm([c.lat,
-        c.lng],
-        [+p.lat,
-        +p.lon])
-    }
-    )).sort((a,
-    b)=>a.d-b.d).slice(0,
-    6);
-    $("visibleItems").innerHTML="";
-    items.forEach(({
-        p,
-        d
-    }
-    )=>{
-        const btn=document.createElement("button");
-        btn.className="visible-item";
-        const name=document.createElement("span"),
-        dist=document.createElement("b");
-        name.textContent=p.isim||"İşletme";
-        dist.textContent=d<1?`${Math.round(d*1000)} m`:`${d.toFixed(1)} km`;
-        btn.append(name,
-        dist);
-        btn.onclick=()=>{
-            map.setView([+p.lat,
-            +p.lon],
-            17);
-            const m=businessMarkers.find(x=>x._place===p);
-            m?.openPopup();
-        }
-        ;
-        $("visibleItems").append(btn);
-    }
-    );
-    $("visibleList").style.display=items.length?"block":"none";
+
+    const bounds = map.getBounds();
+    const center = map.getCenter();
+    const items = businesses
+        .filter(place => bounds.contains([+place.lat, +place.lon]))
+        .map(place => ({
+            place,
+            distance: distanceKm(
+                [center.lat, center.lng],
+                [+place.lat, +place.lon]
+            )
+        }))
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 6);
+
+    $("visibleItems").innerHTML = "";
+    items.forEach(({ place, distance }) => {
+        const button = document.createElement("button");
+        button.className = "visible-item";
+
+        const name = document.createElement("span");
+        const distanceLabel = document.createElement("b");
+        name.textContent = place.isim || "İşletme";
+        distanceLabel.textContent = distance < 1
+            ? `${Math.round(distance * 1000)} m`
+            : `${distance.toFixed(1)} km`;
+
+        button.append(name, distanceLabel);
+        button.onclick = () => {
+            map.setView([+place.lat, +place.lon], 17);
+            const marker = businessMarkers.find(item => item._place === place);
+            marker?.openPopup();
+        };
+        $("visibleItems").append(button);
+    });
+
+    $("visibleList").style.display = items.length ? "block" : "none";
 }
-map.on("zoomend moveend",
-updateVisibleList);
 /* 10. Oturum açma, kayıt olma ve hesap arayüzü. */
-function authUI(u){
-    user=u||null;
-    $("accountButton").textContent=user?getUserName(user).split(" ")[0]||"Hesabım":"Oturum Aç";
-    $("loggedOut").hidden=!!user;
-    $("loggedIn").hidden=!user;
+
+/* Uygulama içi bildirim: tarayıcı alert penceresi kullanılmaz. */
+let toastTimer = null;
+function showToast(message, type = "success") {
+    const toast = $("appToast");
+    toast.textContent = message;
+    toast.className = "app-toast" + (type === "error" ? " error" : type === "info" ? " info" : "");
+    toast.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3600);
 }
-$("accountButton").onclick=()=>{
-    $("accountMenu").style.display=$("accountMenu").style.display==="block"?"none":"block";
-    $("accountPanel").style.display="none";
+
+function getInitials(value) {
+    const words = String(value || "Kullanıcı").trim().split(/\s+/).filter(Boolean);
+    return words.slice(0, 2).map(word => word[0]).join("").toLocaleUpperCase("tr-TR");
 }
-;
-document.querySelectorAll("[data-auth]").forEach(btn=>btn.onclick=()=>showAuth(btn.dataset.auth));
-/* Giriş/kayıt panelini açar veya kapatır. */
-function showAuth(type){
-    $("accountMenu").style.display="none";
-    const signup=type==="signup";
-    $("authPanel").style.display="block";
-    $("authPanel").innerHTML=`<h3>${signup?"Hesap oluştur":"Oturum aç"}</h3><form id="authForm">
- ${signup?'<label>Ad</label><input id="authName" required maxlength="60"><label>Soyad</label><input id="authSurname" required maxlength="60"><label>Cinsiyet</label><select id="authGender"><option value="Belirtmek istemiyorum">Belirtmek istemiyorum</option><option>Kadın</option><option>Erkek</option></select>':""}
- <label>E-posta</label><input id="authEmail" type="email" required><label>Şifre</label><input id="authPassword" type="password" minlength="6" required><button class="btn full" type="submit">${signup?"Kaydol":"Giriş yap"}</button><button class="btn secondary full" type="button" id="closeAuth" style="margin-top:7px">Kapat</button></form>`;
-    $("closeAuth").onclick=()=>$("authPanel").style.display="none";
-    $("authForm").onsubmit=async e=>{
-        e.preventDefault();
-        if(!supabaseClient)return alert("Supabase bağlantısı kurulamadı.");
-        const email=$("authEmail").value.trim(),
-        password=$("authPassword").value;
-        let result;
-        if(signup)result=await supabaseClient.auth.signUp({
-            email,
-            password,
-            options:{
-                data:{
-                    kullanici_adi:$("authName").value.trim(),
-                    kullanici_soyadi:$("authSurname").value.trim(),
-                    cinsiyet:$("authGender").value
-                }
-            }
-        }
-        );
-        else result=await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-        }
-        );
-        if(result.error)return alert("İşlem başarısız: "+result.error.message);
-        if(signup&&!result.data.session){
-            alert("Kayıt isteğiniz alındı. E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.");
-        } 
-        else alert(signup?"Hesabınız oluşturuldu.":"Giriş başarılı.");
-        $("authPanel").style.display="none";
-        if(result.data.user)authUI(result.data.user);
+
+function authUI(authUser) {
+    user = authUser || null;
+    const button = $("accountButton");
+
+    $("loggedOut").hidden = !!user;
+    $("loggedIn").hidden = !user;
+
+    if (user) {
+        const displayName = getUserName(user);
+        button.innerHTML = `<span class="account-avatar">${escapeHTML(getInitials(displayName))}</span><span class="account-label">Hesabım</span>`;
+        button.title = displayName;
+        button.setAttribute("aria-label", `Hesap: ${displayName}`);
+    } else {
+        button.textContent = "Oturum Aç";
+        button.removeAttribute("title");
+        button.setAttribute("aria-label", "Oturum Aç");
     }
-    ;
 }
-document.querySelectorAll("[data-panel]").forEach(btn=>btn.onclick=()=>openAccountPanel(btn.dataset.panel));
-/* Giriş yapan kullanıcının hesap bilgilerini gösterir. */
-async function openAccountPanel(type){
-    $("accountMenu").style.display="none";
-    const box=$("accountPanel");
-    box.style.display="block";
-    if(type==="profile"){
-        const m=user?.user_metadata||{
-        }
-        ;
-        box.innerHTML=`<h3>Profilim</h3><p><b>${escapeHTML(getUserName(user))}</b></p><p>${escapeHTML(user?.email||"")}</p><p>Cinsiyet: ${escapeHTML(m.cinsiyet||"Belirtilmemiş")}</p>`;
+
+$("accountButton").onclick = () => {
+    $("authPanel").style.display = "none";
+    $("accountPanel").style.display = "none";
+    $("accountMenu").style.display =
+        $("accountMenu").style.display === "block" ? "none" : "block";
+};
+
+document.querySelectorAll("[data-auth]").forEach(button => {
+    button.onclick = () => showAuth(button.dataset.auth);
+});
+
+/* Giriş ve kayıt aynı panelde geçiş yapabilir; kapatma düğmesi her zaman görünür. */
+function showAuth(type = "login") {
+    $("accountMenu").style.display = "none";
+    $("accountPanel").style.display = "none";
+
+    if (user) {
+        showToast("Zaten oturum açmış durumdasınız.", "info");
+        return;
     }
-    if(type==="settings"){
-        const m=user?.user_metadata||{
-        }
-        ;
-        box.innerHTML=`<h3>Hesap ayarları</h3><label>Ad</label><input id="editName" value="${escapeHTML(m.kullanici_adi||"")}"><label>Soyad</label><input id="editSurname" value="${escapeHTML(m.kullanici_soyadi||"")}"><label>Cinsiyet</label><select id="editGender"><option>Belirtmek istemiyorum</option><option>Kadın</option><option>Erkek</option></select><button class="btn full" id="saveProfile">Kaydet</button>`;
-        $("editGender").value=m.cinsiyet||"Belirtmek istemiyorum";
-        $("saveProfile").onclick=async()=>{
-            const {
-                data,
-                error
+
+    const signup = type === "signup";
+    const panel = $("authPanel");
+    panel.style.display = "block";
+
+    panel.innerHTML = `
+        <div class="auth-head">
+            <div>
+                <h3>${signup ? "Hesap oluştur" : "Tekrar hoş geldin"}</h3>
+                <p>${signup ? "Güvenli Yollar topluluğuna katıl." : "Hesabına giriş yap ve değerlendirmelerini yönet."}</p>
+            </div>
+            <button type="button" class="icon-close" id="closeAuth" aria-label="Paneli kapat">×</button>
+        </div>
+        <form id="authForm">
+            ${signup ? `
+                <label for="authName">Ad</label>
+                <input id="authName" autocomplete="given-name" required maxlength="60">
+                <label for="authSurname">Soyad</label>
+                <input id="authSurname" autocomplete="family-name" required maxlength="60">
+                <label for="authGender">Cinsiyet (isteğe bağlı)</label>
+                <select id="authGender">
+                    <option value="Belirtmek istemiyorum">Belirtmek istemiyorum</option>
+                    <option>Kadın</option>
+                    <option>Erkek</option>
+                </select>
+            ` : ""}
+            <label for="authEmail">E-posta</label>
+            <input id="authEmail" type="email" autocomplete="email" required>
+            <label for="authPassword">Şifre</label>
+            <input id="authPassword" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="6" required>
+            <button class="btn full" type="submit">${signup ? "Hesap oluştur" : "Oturum aç"}</button>
+        </form>
+        <div class="auth-switch">
+            ${signup
+                ? 'Zaten hesabın var mı? <button type="button" id="switchAuth">Oturum aç</button>'
+                : 'Henüz hesabın yok mu? <button type="button" id="switchAuth">Hesap oluştur</button>'}
+        </div>`;
+
+    $("closeAuth").onclick = () => {
+        panel.style.display = "none";
+    };
+    $("switchAuth").onclick = () => showAuth(signup ? "login" : "signup");
+
+    $("authForm").onsubmit = async event => {
+        event.preventDefault();
+        const submitButton = $("authForm").querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = signup ? "Hesap oluşturuluyor…" : "Giriş yapılıyor…";
+
+        try {
+            if (!supabaseClient) throw Error("Supabase bağlantısı kurulamadı.");
+
+            const email = $("authEmail").value.trim();
+            const password = $("authPassword").value;
+            let result;
+
+            if (signup) {
+                result = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            kullanici_adi: $("authName").value.trim(),
+                            kullanici_soyadi: $("authSurname").value.trim(),
+                            cinsiyet: $("authGender").value
+                        }
+                    }
+                });
+            } else {
+                result = await supabaseClient.auth.signInWithPassword({ email, password });
             }
-            =await supabaseClient.auth.updateUser({
-                data:{
-                    kullanici_adi:$("editName").value.trim(),
-                    kullanici_soyadi:$("editSurname").value.trim(),
-                    cinsiyet:$("editGender").value
-                }
+
+            if (result.error) throw result.error;
+
+            panel.style.display = "none";
+
+            if (signup && !result.data.session) {
+                showToast("Kayıt isteğiniz alındı. E-posta doğrulaması gerekiyorsa gelen kutunuzu kontrol edin.", "info");
+            } else {
+                authUI(result.data.user);
+                showToast(signup ? "Hesabınız oluşturuldu. Hoş geldiniz!" : "Giriş başarılı. Hoş geldiniz!");
             }
-            );
-            if(error)return alert(error.message);
-            authUI(data.user);
-            alert("Profil güncellendi.");
-            box.style.display="none";
+        } catch (error) {
+            showToast("İşlem başarısız: " + (error.message || "Bilinmeyen hata"), "error");
+            submitButton.disabled = false;
+            submitButton.textContent = signup ? "Hesap oluştur" : "Oturum aç";
         }
-        ;
+    };
+}
+
+document.querySelectorAll("[data-panel]").forEach(button => {
+    button.onclick = () => openAccountPanel(button.dataset.panel);
+});
+
+function accountPanelShell(title, body) {
+    return `
+        <div class="account-panel-inner">
+            <div class="account-panel-head">
+                <h3>${title}</h3>
+                <button type="button" class="account-panel-close" id="closeAccountPanel" aria-label="Paneli kapat">×</button>
+            </div>
+            ${body}
+        </div>`;
+}
+
+async function openAccountPanel(type) {
+    $("accountMenu").style.display = "none";
+    const box = $("accountPanel");
+    box.style.display = "block";
+    box.onclick = event => {
+        if (event.target && event.target.id === "closeAccountPanel") {
+            box.style.display = "none";
+        }
+    };
+
+    if (!user) {
+        box.style.display = "none";
+        showAuth("login");
+        return;
     }
-    if(type==="myReviews"){
-        box.innerHTML="<h3>Yorumlarım</h3><p>Yorumlar yükleniyor…</p>";
-        const {
-            data,
-            error
-        }
-        =await supabaseClient.from("isletme_yorumlari").select("place_name,rating,safety_rating,comment,created_at").eq("user_id",
-        user.id).order("created_at",
-        {
-            ascending:false
-        }
-        ).limit(50);
-        if(error){
-            box.innerHTML="<h3>Yorumlarım</h3><p>Yorumlar yüklenemedi. Tablo ve RLS ayarlarını kontrol edin.</p>";
+
+    if (type === "profile") {
+        const metadata = user.user_metadata || {};
+        const displayName = getUserName(user);
+        const joined = user.created_at
+            ? new Date(user.created_at).toLocaleDateString("tr-TR")
+            : "Bilgi yok";
+
+        box.innerHTML = accountPanelShell("Profilim", `
+            <div class="profile-hero">
+                <div class="profile-avatar">${escapeHTML(getInitials(displayName))}</div>
+                <div>
+                    <div class="profile-name">${escapeHTML(displayName)}</div>
+                    <div class="profile-email">${escapeHTML(user.email || "")}</div>
+                </div>
+            </div>
+            <div class="profile-detail"><span>Ad</span><strong>${escapeHTML(metadata.kullanici_adi || "Belirtilmemiş")}</strong></div>
+            <div class="profile-detail"><span>Soyad</span><strong>${escapeHTML(metadata.kullanici_soyadi || "Belirtilmemiş")}</strong></div>
+            <div class="profile-detail"><span>Üyelik tarihi</span><strong>${escapeHTML(joined)}</strong></div>
+            <div class="profile-detail"><span>Hesap durumu</span><strong>Aktif</strong></div>
+            <div class="profile-actions">
+                <button class="btn" id="profileEdit">Profili düzenle</button>
+                <button class="btn secondary" id="profileReviews">Yorumlarım</button>
+            </div>
+        `);
+        $("profileEdit").onclick = () => openAccountPanel("settings");
+        $("profileReviews").onclick = () => openAccountPanel("myReviews");
+    }
+
+    if (type === "settings") {
+        const metadata = user.user_metadata || {};
+        box.innerHTML = accountPanelShell("Hesap ayarları", `
+            <p class="account-help">Profil bilgilerinizi güncelleyebilirsiniz.</p>
+            <label for="editName">Ad</label>
+            <input id="editName" maxlength="60" value="${escapeHTML(metadata.kullanici_adi || "")}">
+            <label for="editSurname">Soyad</label>
+            <input id="editSurname" maxlength="60" value="${escapeHTML(metadata.kullanici_soyadi || "")}">
+            <label for="editGender">Cinsiyet</label>
+            <select id="editGender">
+                <option value="Belirtmek istemiyorum">Belirtmek istemiyorum</option>
+                <option value="Kadın">Kadın</option>
+                <option value="Erkek">Erkek</option>
+            </select>
+            <button class="btn full" id="saveProfile">Değişiklikleri kaydet</button>
+        `);
+        $("editGender").value = metadata.cinsiyet || "Belirtmek istemiyorum";
+
+        $("saveProfile").onclick = async () => {
+            const button = $("saveProfile");
+            button.disabled = true;
+            try {
+                const { data, error } = await supabaseClient.auth.updateUser({
+                    data: {
+                        kullanici_adi: $("editName").value.trim(),
+                        kullanici_soyadi: $("editSurname").value.trim(),
+                        cinsiyet: $("editGender").value
+                    }
+                });
+                if (error) throw error;
+                authUI(data.user);
+                showToast("Profil bilgileriniz güncellendi.");
+                openAccountPanel("profile");
+            } catch (error) {
+                showToast("Profil güncellenemedi: " + error.message, "error");
+                button.disabled = false;
+            }
+        };
+    }
+
+    if (type === "myReviews") {
+        box.innerHTML = accountPanelShell("Yorumlarım", `
+            <p class="account-help">Paylaştığınız işletme değerlendirmeleri.</p>
+            <div id="myReviewsList" class="my-reviews-list">Yorumlar yükleniyor…</div>
+        `);
+
+        const { data, error } = await supabaseClient
+            .from("isletme_yorumlari")
+            .select("place_name,rating,safety_rating,comment,created_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(50);
+
+        const list = $("myReviewsList");
+        if (!list) return;
+
+        if (error) {
+            list.textContent = "Yorumlar yüklenemedi. Tablo ve RLS ayarlarını kontrol edin.";
             return;
         }
-        box.innerHTML="<h3>Yorumlarım</h3>";
-        if(!data.length){
-            box.innerHTML+="<p>Henüz yorum yapmadınız.</p>";
+        if (!data.length) {
+            list.innerHTML = '<div class="empty-state">Henüz yorum yapmadınız.<br><small>İşletmeleri değerlendirerek katkıda bulunabilirsiniz.</small></div>';
             return;
         }
-        data.forEach(r=>{
-            const d=document.createElement("div");
-            d.className="review";
-            const b=document.createElement("b");
-            b.textContent=r.place_name;
-            const p=document.createElement("p");
-            p.textContent=`★ ${r.rating}/5 · 🛡 ${r.safety_rating}/5 — ${r.comment}`;
-            d.append(b,
-            p);
-            box.append(d);
-        }
-        );
+
+        list.innerHTML = "";
+        data.forEach(review => {
+            const card = document.createElement("article");
+            card.className = "my-review-card";
+
+            const title = document.createElement("strong");
+            title.textContent = review.place_name || "İşletme";
+            const score = document.createElement("div");
+            score.className = "my-review-score";
+            score.textContent = `★ ${review.rating}/5  ·  🛡 ${review.safety_rating}/5`;
+            const comment = document.createElement("p");
+            comment.textContent = review.comment || "";
+            const date = document.createElement("small");
+            date.textContent = review.created_at
+                ? new Date(review.created_at).toLocaleDateString("tr-TR")
+                : "";
+
+            card.append(title, score, comment, date);
+            list.append(card);
+        });
     }
+
+    $("closeAccountPanel").onclick = () => {
+        box.style.display = "none";
+    };
 }
-$("logoutButton").onclick=async()=>{
-    const {
-        error
-    }
-    =await supabaseClient.auth.signOut();
-    if(error)alert(error.message);
-    else{
+
+$("logoutButton").onclick = async () => {
+    if (!supabaseClient) return showToast("Supabase bağlantısı kurulamadı.", "error");
+
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+        showToast("Çıkış yapılamadı: " + error.message, "error");
+    } else {
         authUI(null);
-        $("accountPanel").style.display="none";
+        $("accountPanel").style.display = "none";
+        $("accountMenu").style.display = "none";
+        showToast("Oturumunuz güvenli şekilde kapatıldı.", "info");
     }
+};
+
+if (supabaseClient) {
+    supabaseClient.auth.getSession().then(({ data }) => {
+        authUI(data.session?.user || null);
+    });
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        authUI(session?.user || null);
+    });
+} else {
+    authUI(null);
 }
-;
-if(supabaseClient){
-    supabaseClient.auth.getSession().then(({
-        data
-    }
-    )=>authUI(data.session?.user||null));
-    supabaseClient.auth.onAuthStateChange((event,
-    session)=>authUI(session?.user||null));
-} else authUI(null);
-/* Yorum formundaki 1-5 puan düğmelerini oluşturur. */
 function makeStars(containerId,
 kind){
     const el=$(containerId);
@@ -1996,6 +2721,18 @@ $("submitReview").onclick=async()=>{
 ;
 loadMapData();
 startGPS();
+
+document.addEventListener("click", event => {
+    const accountArea = document.querySelector(".account");
+    if (accountArea && !accountArea.contains(event.target)) {
+        $("accountMenu").style.display = "none";
+        if (!event.target.closest("#authPanel")) {
+            /* Auth panel kendi kapatma düğmesiyle kapanır; dış tıklama formu kaybettirmez. */
+        }
+    }
+});
+
+
 </script>
 </body>
 </html>
