@@ -1375,7 +1375,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="panel auth" id="authPanel"></div>
 <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 <div class="status" id="status">Konumunuz alınıyor…</div>
-<aside class="panel visible-list" id="visibleList"><h4>Bu alandaki işletmeler</h4><div id="visibleItems"></div></aside>
+<aside class="panel visible-list" id="visibleList">
+  <div class="visible-list-head"><h4>Bu alandaki işletmeler</h4>
+    <button type="button" id="closeVisibleList" class="visible-list-close" aria-label="İşletmeler panelini kapat" title="Paneli kapat">×</button>
+  </div><div id="visibleItems"></div>
+</aside>
+<button type="button" id="openVisibleList" class="open-visible-list" hidden>İşletmeleri göster</button>
 <div class="panel navbar" id="navbar"><div><strong id="navTitle">Rota aktif</strong><small id="navSubtitle"></small></div><button class="btn danger" id="endNavigation">Rotayı bitir</button></div>
 
 <div class="modal-backdrop" id="reviewModal">
@@ -1513,6 +1518,7 @@ lastGpsPoint=null,
 lastHeading=0;
 let ratingValue=0,
 safetyValue=0;
+let visibleListDismissed = false;
 /* 2. Konum ve veri yardımcıları
  * Mesafe hesabı, GPS konumu, işletme kimliği, çalışma saati
  * ve güvenli metin gösterimi gibi ortak işlemler.
@@ -1641,22 +1647,30 @@ async function loadPlaceReviews(place){
         return;
     }
     if(!data.length){
-        scoreEl.textContent="Henüz değerlendirme yok.";
+        scoreEl.innerHTML = '<div class="rating-empty"><strong>Henüz puanlama yok</strong><span>İşletme memnuniyeti ve çevre güvenliği için ilk değerlendirmeyi siz ekleyebilirsiniz.</span></div>';
         if(reviewEl)reviewEl.textContent="İlk değerlendirmeyi siz yapabilirsiniz.";
         return;
     }
-    const avg=k=>(data.reduce((s,
-    r)=>s+Number(r[k]),
-    0)/data.length).toFixed(1);
+    const average = key => {
+        const values = data.map(row => Number(row[key])).filter(value => Number.isFinite(value) && value >= 1 && value <= 5);
+        return values.length ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1) : "—";
+    };
     scoreEl.innerHTML = `
-      <div class="rating-grid">
-        <div class="rating-card business-rating"><span class="rating-icon">★</span><div>
-          <strong>${avg("rating")}<small>/5</small></strong><span>İşletme değerlendirmesi</span>
+      <section class="rating-section business-rating">
+        <div class="rating-heading"><span class="rating-symbol">★</span><div>
+          <strong>İşletme memnuniyeti</strong>
+          <small>İşletmeyi ziyaret eden kullanıcıların değerlendirmesi</small>
         </div></div>
-        <div class="rating-card safety-rating"><span class="rating-icon">🛡</span><div>
-          <strong>${avg("safety_rating")}<small>/5</small></strong><span>Güvenlik değerlendirmesi</span>
+        <div class="rating-value">${average("rating")}<span>/ 5 yıldız</span></div>
+      </section>
+      <section class="rating-section safety-rating">
+        <div class="rating-heading"><span class="rating-symbol">🛡</span><div>
+          <strong>Çevre güvenliği</strong>
+          <small>Kullanıcıların çevreyi ne kadar güvenli bulduğu</small>
         </div></div>
-      </div><div class="rating-count">${data.length} kullanıcı değerlendirmesi</div>`;
+        <div class="rating-value">${average("safety_rating")}<span>/ 5 güvenlik puanı</span></div>
+      </section>
+      <div class="rating-count">${data.length} kullanıcı değerlendirmesi</div>`;
     if(reviewEl){
         reviewEl.innerHTML="";
         data.slice(0,
@@ -1812,28 +1826,43 @@ name){
  */
 function updateBusinessMarkerVisibility() {
     if (!businessMarkers.length) return;
-    const zoom = map.getZoom(), bounds = map.getBounds(), center = map.getCenter();
-    const visible = businessMarkers.filter(m => bounds.contains(m.getLatLng()))
-        .map(marker => ({marker, distance: distanceKm(
-            [center.lat, center.lng], [marker.getLatLng().lat, marker.getLatLng().lng]
-        )})).sort((a,b) => a.distance-b.distance);
-    const limit = zoom >= 19 ? 36 : zoom >= 18 ? 24 : zoom >= 16 ? 14 : 0;
-    const labels = new Set(zoom >= 16 ? visible.slice(0,limit).map(x=>x.marker) : []);
+    const zoom = map.getZoom();
+    const bounds = map.getBounds();
+    const center = map.getCenter();
+
+    const visible = businessMarkers
+        .filter(marker => bounds.contains(marker.getLatLng()))
+        .map(marker => ({
+            marker,
+            distance: distanceKm([center.lat, center.lng],
+                [marker.getLatLng().lat, marker.getLatLng().lng])
+        }))
+        .sort((a, b) => a.distance - b.distance);
+
+    // zoom < 16: gizli; 16-17: yalnızca isim; 18+: ikon ve isim.
+    const labelLimit = zoom >= 19 ? 45 : zoom >= 18 ? 32 : zoom >= 16 ? 22 : 0;
+    const nameOnly = zoom >= 16 && zoom < 18;
+    const labels = new Set(zoom >= 16 ? visible.slice(0, labelLimit).map(x => x.marker) : []);
+
     businessMarkers.forEach(marker => {
-        const show = zoom >= 16 && bounds.contains(marker.getLatLng());
+        const show = zoom >= 16 && bounds.contains(marker.getLatLng()) && labels.has(marker);
         marker.setOpacity(show ? 1 : 0);
         const el = marker.getElement();
-        if (el) {
-            el.classList.toggle("marker-hidden", !show);
-            const body = el.querySelector(".place-marker");
-            if (body) {
-                const label = labels.has(marker);
-                body.classList.toggle("label-visible", label);
-                body.classList.toggle("label-only", label && zoom < 18);
-            }
-        }
+        if (!el) return;
+        el.classList.toggle("marker-hidden", !show);
+        const body = el.querySelector(".place-marker");
+        if (!body) return;
+        body.classList.toggle("label-only", show && nameOnly);
+        body.classList.toggle("label-visible", show);
+        body.classList.toggle("icon-and-label", show && zoom >= 18);
     });
 }
+
+// Zoom veya harita sürükleme tamamlanınca marker ve işletme panelini yenile.
+map.on("zoomend moveend", () => {
+    updateBusinessMarkerVisibility();
+    updateVisibleList();
+});
 
 async function loadMapData(){
     try{
@@ -2102,13 +2131,13 @@ function startGPS(){
         longitude];
         gpsReady=true;
         if(!userMarker){
-            userMarker=L.marker(loc,
-            {
+            userMarker = L.marker(loc, {
                 icon: createUserDirectionIcon(),
-                zIndexOffset:1200,
-                keyboard: false
-            }
-            ).addTo(map).bindPopup("Şu anki konumunuz");
+                zIndexOffset: 2000,
+                keyboard: false,
+                riseOnHover: true
+            }).addTo(map).bindPopup("Şu anki konumunuz");
+            userMarker.setIcon(createUserDirectionIcon());
             map.setView(loc,
             16);
         } 
@@ -2612,10 +2641,12 @@ map.on("click", event => {
 /* Hedef seçilmişse işletme listesi kesinlikle gösterilmez.
    Böylece map.fitBounds kaynaklı moveend olayları paneli geri açamaz. */
 function updateVisibleList() {
-    if (navigating || targetMarker || routeResults.length || map.getZoom() < 16) {
+    if (navigating || targetMarker || routeResults.length || map.getZoom() < 16 || visibleListDismissed) {
         $("visibleList").style.display = "none";
+        $("openVisibleList").hidden = !(visibleListDismissed && !navigating && !targetMarker && !routeResults.length && map.getZoom() >= 16);
         return;
     }
+    $("openVisibleList").hidden = true;
 
     const bounds = map.getBounds();
     const center = map.getCenter();
@@ -3104,6 +3135,18 @@ document.addEventListener("click", event => {
 
 
 
+
+
+// İşletmeler panelini kullanıcı istediğinde kapatıp yeniden açabilir.
+$("closeVisibleList").addEventListener("click", () => {
+    visibleListDismissed = true;
+    $("visibleList").style.display = "none";
+    $("openVisibleList").hidden = false;
+});
+$("openVisibleList").addEventListener("click", () => {
+    visibleListDismissed = false;
+    updateVisibleList();
+});
 </script>
 </body>
 </html>
@@ -3148,4 +3191,82 @@ document.addEventListener("click", event => {
 @media(max-width:600px) { .selected-route-summary {padding:11px;} .summary-score strong{font-size:24px;}
  .rating-grid{gap:6px;} .rating-card{padding:8px 6px;gap:5px;} .rating-card strong{font-size:18px;}
  .rating-card div span{font-size:9px;} }
+</style>
+
+
+<style>
+/* İşletme marker'ları: uzakta gizli, orta mesafede yalnız ad, yakında ikon + ad */
+.leaflet-div-icon.place-icon { overflow:visible!important; background:transparent!important; border:0!important; }
+.place-marker { position:relative!important; overflow:visible!important; }
+.place-marker.label-only {
+ display:block!important; width:max-content!important; min-width:0!important; max-width:165px!important;
+ height:auto!important; padding:5px 8px!important; border:1px solid #dce5ed!important; border-radius:7px!important;
+ background:#fff!important; color:#25384d!important; box-shadow:0 2px 8px rgba(28,45,65,.2)!important;
+}
+.place-marker.label-only .symbol { display:none!important; }
+.place-marker.label-only .marker-name {
+ position:static!important; display:block!important; width:auto!important; max-width:150px!important; height:auto!important;
+ padding:0!important; margin:0!important; opacity:1!important; overflow:hidden!important; transform:none!important;
+ background:transparent!important; box-shadow:none!important; color:#25384d!important; font-size:11px!important;
+ font-weight:700!important; line-height:1.25!important; white-space:nowrap!important; text-overflow:ellipsis!important;
+}
+.place-marker.icon-and-label .symbol { display:block!important; }
+.place-marker.icon-and-label .marker-name { display:block!important; max-width:145px!important; opacity:1!important; }
+
+/* Kullanıcının konumu: belirgin mavi yön oku ve doğruluk halkası */
+.leaflet-div-icon.user-position-icon { width:42px!important; height:42px!important; background:transparent!important; border:0!important; overflow:visible!important; }
+.user-direction-wrap {
+ position:relative!important; width:42px!important; height:42px!important; border-radius:50%!important;
+ background:rgba(37,117,220,.19)!important; border:2px solid #fff!important;
+ box-shadow:0 0 0 2px rgba(37,117,220,.55),0 2px 10px rgba(15,55,105,.35)!important;
+}
+.user-direction-arrow {
+ position:absolute!important; left:12px!important; top:3px!important; width:0!important; height:0!important;
+ border-left:8px solid transparent!important; border-right:8px solid transparent!important;
+ border-bottom:27px solid #1267d5!important; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important;
+ transform-origin:50% 72%!important; transition:transform .18s linear!important;
+}
+.user-direction-center {
+ position:absolute!important; left:15px!important; top:15px!important; width:9px!important; height:9px!important;
+ border:2px solid #fff!important; border-radius:50%!important; background:#084b9c!important; z-index:2!important;
+}
+
+/* İşletme bilgi paneli: puanlar iki ayrı büyük bölümde */
+.leaflet-popup-content-wrapper { border-radius:16px!important; }
+.leaflet-popup-content { width:300px!important; max-width:calc(100vw - 58px)!important; margin:14px 15px!important; }
+.popup { width:100%!important; max-width:100%!important; }
+.popup h3 { font-size:16px!important; margin-bottom:7px!important; }
+.popup-stat { line-height:1.55!important; font-size:12px!important; }
+.rating-section { display:block; margin:10px 0; padding:11px 12px; border:1px solid #e4eaf0; border-radius:12px; }
+.rating-section.business-rating { background:#fffaf0; border-color:#f0dfb8; }
+.rating-section.safety-rating { background:#f1f8f4; border-color:#d4e9dc; }
+.rating-heading { display:flex; align-items:center; gap:9px; }
+.rating-symbol { flex:0 0 28px; font-size:25px; text-align:center; }
+.rating-heading strong { display:block; font-size:13px; color:#26384d; }
+.rating-heading small { display:block; margin-top:3px; font-size:10px; line-height:1.35; color:#718096; }
+.rating-value { margin:9px 0 0 37px; font-size:24px; font-weight:800; color:#25384d; }
+.rating-value span { margin-left:5px; font-size:11px; font-weight:600; color:#718096; }
+.rating-count { margin-top:5px; text-align:right; color:#778598; font-size:10px; }
+.rating-empty { padding:11px; border-radius:10px; background:#f5f7fa; }
+.rating-empty strong { display:block; font-size:12px; color:#3b4d61; }
+.rating-empty span { display:block; margin-top:5px; color:#718096; font-size:11px; line-height:1.45; }
+
+/* İşletmeler paneli kapatma ve tekrar açma */
+.visible-list-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.visible-list-head h4 { margin:0!important; }
+.visible-list-close {
+ display:flex; align-items:center; justify-content:center; width:30px; height:30px; flex:0 0 30px;
+ border:0; border-radius:8px; background:#eef2f6; color:#34465b; font-size:23px; line-height:1; cursor:pointer;
+}
+.visible-list-close:hover { background:#e1e8ef; }
+.open-visible-list {
+ position:absolute; z-index:670; left:18px; bottom:20px; padding:10px 13px;
+ border:1px solid #dbe4ec; border-radius:10px; background:#fff; color:#31465c;
+ font-size:12px; font-weight:700; box-shadow:0 3px 12px rgba(30,50,70,.18); cursor:pointer;
+}
+.open-visible-list[hidden] { display:none!important; }
+@media(max-width:600px) {
+ .leaflet-popup-content { width:min(300px,calc(100vw - 58px))!important; }
+ .open-visible-list { left:10px; bottom:68px; }
+}
 </style>
