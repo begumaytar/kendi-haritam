@@ -1327,6 +1327,271 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 </style>
+
+<style>
+/* İşletme marker'ları: uzakta gizli, orta mesafede yalnız ad, yakında ikon + ad */
+.leaflet-div-icon.place-icon { overflow:visible!important; background:transparent!important; border:0!important; }
+.place-marker { position:relative!important; overflow:visible!important; }
+.place-marker.label-only {
+ display:block!important; width:max-content!important; min-width:0!important; max-width:165px!important;
+ height:auto!important; padding:5px 8px!important; border:1px solid #dce5ed!important; border-radius:7px!important;
+ background:#fff!important; color:#25384d!important; box-shadow:0 2px 8px rgba(28,45,65,.2)!important;
+}
+.place-marker.label-only .symbol { display:none!important; }
+.place-marker.label-only .marker-name {
+ position:static!important; display:block!important; width:auto!important; max-width:150px!important; height:auto!important;
+ padding:0!important; margin:0!important; opacity:1!important; overflow:hidden!important; transform:none!important;
+ background:transparent!important; box-shadow:none!important; color:#25384d!important; font-size:11px!important;
+ font-weight:700!important; line-height:1.25!important; white-space:nowrap!important; text-overflow:ellipsis!important;
+}
+.place-marker.icon-and-label .symbol { display:block!important; }
+.place-marker.icon-and-label .marker-name { display:block!important; max-width:145px!important; opacity:1!important; }
+
+/* Kullanıcının konumu: belirgin mavi yön oku ve doğruluk halkası */
+.leaflet-div-icon.user-position-icon { width:42px!important; height:42px!important; background:transparent!important; border:0!important; overflow:visible!important; }
+.user-direction-wrap {
+ position:relative!important; width:42px!important; height:42px!important; border-radius:50%!important;
+ background:rgba(37,117,220,.19)!important; border:2px solid #fff!important;
+ box-shadow:0 0 0 2px rgba(37,117,220,.55),0 2px 10px rgba(15,55,105,.35)!important;
+}
+.user-direction-arrow {
+ position:absolute!important; left:12px!important; top:3px!important; width:0!important; height:0!important;
+ border-left:8px solid transparent!important; border-right:8px solid transparent!important;
+ border-bottom:27px solid #1267d5!important; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important;
+ transform-origin:50% 72%!important; transition:transform .18s linear!important;
+}
+.user-direction-center {
+ position:absolute!important; left:15px!important; top:15px!important; width:9px!important; height:9px!important;
+ border:2px solid #fff!important; border-radius:50%!important; background:#084b9c!important; z-index:2!important;
+}
+
+/* İşletme bilgi paneli: puanlar iki ayrı büyük bölümde */
+.leaflet-popup-content-wrapper { border-radius:16px!important; }
+.leaflet-popup-content { width:300px!important; max-width:calc(100vw - 58px)!important; margin:14px 15px!important; }
+.popup { width:100%!important; max-width:100%!important; }
+.popup h3 { font-size:16px!important; margin-bottom:7px!important; }
+.popup-stat { line-height:1.55!important; font-size:12px!important; }
+.rating-section { display:block; margin:10px 0; padding:11px 12px; border:1px solid #e4eaf0; border-radius:12px; }
+.rating-section.business-rating { background:#fffaf0; border-color:#f0dfb8; }
+.rating-section.safety-rating { background:#f1f8f4; border-color:#d4e9dc; }
+.rating-heading { display:flex; align-items:center; gap:9px; }
+.rating-symbol { flex:0 0 28px; font-size:25px; text-align:center; }
+.rating-heading strong { display:block; font-size:13px; color:#26384d; }
+.rating-heading small { display:block; margin-top:3px; font-size:10px; line-height:1.35; color:#718096; }
+.rating-value { margin:9px 0 0 37px; font-size:24px; font-weight:800; color:#25384d; }
+.rating-value span { margin-left:5px; font-size:11px; font-weight:600; color:#718096; }
+.rating-count { margin-top:5px; text-align:right; color:#778598; font-size:10px; }
+.rating-empty { padding:11px; border-radius:10px; background:#f5f7fa; }
+.rating-empty strong { display:block; font-size:12px; color:#3b4d61; }
+.rating-empty span { display:block; margin-top:5px; color:#718096; font-size:11px; line-height:1.45; }
+
+/* İşletmeler paneli kapatma ve tekrar açma */
+.visible-list-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.visible-list-head h4 { margin:0!important; }
+.visible-list-close {
+ display:flex; align-items:center; justify-content:center; width:30px; height:30px; flex:0 0 30px;
+ border:0; border-radius:8px; background:#eef2f6; color:#34465b; font-size:23px; line-height:1; cursor:pointer;
+}
+.visible-list-close:hover { background:#e1e8ef; }
+.open-visible-list {
+ position:absolute; z-index:670; left:18px; bottom:20px; padding:10px 13px;
+ border:1px solid #dbe4ec; border-radius:10px; background:#fff; color:#31465c;
+ font-size:12px; font-weight:700; box-shadow:0 3px 12px rgba(30,50,70,.18); cursor:pointer;
+}
+.open-visible-list[hidden] { display:none!important; }
+@media(max-width:600px) {
+ .leaflet-popup-content { width:min(300px,calc(100vw - 58px))!important; }
+ .open-visible-list { left:10px; bottom:68px; }
+}
+</style>
+<style>
+/* İşletme değerlendirmeleri: puanlar belirgin ama kompakt; yorumlar okunaklı. */
+.leaflet-popup-content { width: 292px !important; }
+.rating-section {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:10px !important;
+    margin:7px 0 !important;
+    padding:8px 10px !important;
+    min-height:0 !important;
+    border-radius:10px !important;
+}
+.rating-heading { flex:1 1 auto !important; min-width:0 !important; gap:7px !important; }
+.rating-symbol { flex:0 0 22px !important; width:22px !important; font-size:19px !important; }
+.rating-heading strong { font-size:12px !important; line-height:1.25 !important; }
+.rating-heading small { margin-top:2px !important; font-size:9px !important; line-height:1.25 !important; }
+.rating-value {
+    flex:0 0 auto !important;
+    margin:0 !important;
+    font-size:19px !important;
+    line-height:1.1 !important;
+    white-space:nowrap !important;
+}
+.rating-value span { display:block !important; margin:3px 0 0 !important; font-size:9px !important; text-align:right !important; }
+.rating-count { margin-top:4px !important; font-size:9px !important; }
+
+/* Yorum yazıları puan kartlarından ayrı ve daha rahat okunur. */
+.popup [id^="placeReviews-"]:not(:empty) {
+    margin-top:7px !important;
+    padding:7px 9px !important;
+    border-radius:9px !important;
+    background:#f7f9fb !important;
+}
+.popup .review {
+    padding:8px 1px !important;
+    font-size:13px !important;
+    line-height:1.5 !important;
+    color:#34465b !important;
+}
+.popup .review b {
+    margin-bottom:3px !important;
+    font-size:11px !important;
+    line-height:1.3 !important;
+    color:#25384d !important;
+}
+.popup .review span {
+    display:block !important;
+    font-size:13px !important;
+    line-height:1.5 !important;
+    overflow-wrap:anywhere !important;
+}
+.popup [id^="placeReviews-"]:empty { display:none !important; }
+
+/* Rota seçilmeden önceki klasik su damlası konum simgesi */
+.leaflet-div-icon.user-position-drop {
+    width:30px !important; height:40px !important;
+    background:transparent !important; border:0 !important;
+}
+.user-drop-pin {
+    position:absolute !important;
+    left:4px !important; top:2px !important;
+    width:22px !important; height:22px !important;
+    border-radius:50% 50% 50% 0 !important;
+    transform:rotate(-45deg) !important;
+    background:linear-gradient(145deg,#4c91e8,#1763bd) !important;
+    border:2px solid #fff !important;
+    box-shadow:0 2px 7px rgba(17,54,101,.35) !important;
+}
+.user-drop-dot {
+    position:absolute !important;
+    width:7px !important; height:7px !important;
+    left:5.5px !important; top:5.5px !important;
+    border-radius:50% !important;
+    background:#fff !important;
+}
+
+/* Rota seçildikten sonra: sabit mavi daire, yönü belirten gölgeli mavi üçgen */
+.leaflet-div-icon.user-position-active {
+    width:40px !important; height:40px !important;
+    background:transparent !important; border:0 !important;
+}
+.user-direction-wrap {
+    width:36px !important; height:36px !important;
+    margin:2px !important;
+    border-radius:50% !important;
+    background:rgba(45,126,220,.24) !important;
+    border:2px solid #fff !important;
+    box-shadow:0 0 0 2px rgba(35,111,204,.55),0 2px 8px rgba(20,65,120,.28) !important;
+}
+.user-direction-arrow {
+    position:absolute !important;
+    left:10px !important; top:3px !important;
+    width:0 !important; height:0 !important;
+    border-left:8px solid transparent !important;
+    border-right:8px solid transparent !important;
+    border-bottom:23px solid #145cae !important;
+    filter:drop-shadow(0 2px 2px rgba(5,35,75,.55)) !important;
+    transform-origin:50% 72% !important;
+    transition:transform .2s ease-out !important;
+}
+.user-direction-center {
+    position:absolute !important;
+    left:13px !important; top:13px !important;
+    width:8px !important; height:8px !important;
+    border:2px solid #fff !important;
+    border-radius:50% !important;
+    background:#1d65b6 !important;
+    z-index:2 !important;
+}
+</style>
+<style id="v4-refinements">
+/* İşletme puanları ve yorumlar: dengeli, eşit görsel ağırlıkta ve kompakt. */
+.popup [id^="placeScore-"] { margin-top:7px !important; }
+.rating-section {
+  display:grid !important; grid-template-columns:minmax(0,1fr) auto !important;
+  align-items:center !important; gap:8px !important; margin:6px 0 !important;
+  padding:7px 9px !important; min-height:0 !important; border-radius:9px !important;
+}
+.rating-heading { display:flex !important; align-items:center !important; gap:7px !important; min-width:0 !important; }
+.rating-symbol { flex:0 0 20px !important; width:20px !important; font-size:17px !important; }
+.rating-heading strong { font-size:12px !important; line-height:1.25 !important; }
+.rating-heading small { margin-top:2px !important; font-size:10px !important; line-height:1.3 !important; }
+.rating-value { margin:0 !important; font-size:17px !important; line-height:1.1 !important; white-space:nowrap !important; }
+.rating-value span { display:block !important; margin:3px 0 0 !important; font-size:9px !important; text-align:right !important; }
+.rating-count { margin-top:4px !important; font-size:10px !important; }
+.popup [id^="placeReviews-"]:not(:empty) {
+  margin-top:7px !important; padding:7px 9px !important; border-radius:9px !important;
+  background:#f7f9fb !important; color:#34465b !important; font-size:12px !important; line-height:1.45 !important;
+}
+.popup .review { padding:7px 1px !important; font-size:12px !important; line-height:1.45 !important; color:#34465b !important; }
+.popup .review b { display:block !important; margin:0 0 3px !important; font-size:11px !important; line-height:1.3 !important; }
+.popup .review span { display:block !important; font-size:12px !important; line-height:1.45 !important; overflow-wrap:anywhere !important; }
+
+/* Rota kartları kendi içinde kayar; başlat düğmesi panelin alt kenarında kalır. */
+.search-panel.route-mode .routes {
+  display:flex !important; flex-direction:column !important;
+  max-height:calc(100vh - 175px) !important; overflow:hidden !important; min-height:0 !important;
+}
+.search-panel.route-mode #routeCards {
+  flex:1 1 auto !important; min-height:60px !important;
+  max-height:calc(100vh - 440px) !important; overflow-y:auto !important;
+  overscroll-behavior:contain !important; padding:0 3px 5px 0 !important;
+}
+.search-panel.route-mode .route-actions {
+  position:sticky !important; bottom:0 !important; flex:0 0 auto !important;
+  z-index:5 !important; margin-top:8px !important; padding:9px 0 2px !important;
+  background:linear-gradient(to bottom,rgba(255,255,255,.9),#fff 28%) !important;
+  border-top:1px solid #e8edf1 !important;
+}
+.search-panel.route-mode #startRoute {
+  display:block !important; width:100% !important; min-height:46px !important; white-space:nowrap !important;
+}
+@media(max-width:700px) {
+  .search-panel.route-mode .routes { max-height:calc(100vh - 160px) !important; }
+  .search-panel.route-mode #routeCards { max-height:calc(100vh - 420px) !important; }
+}
+</style>
+<style id="v5-balance-and-performance">
+.rating-value { font-size:15px !important; }
+.rating-value span { font-size:9px !important; }
+.popup .review { font-size:13px !important; line-height:1.5 !important; }
+.popup .review span { font-size:13px !important; line-height:1.5 !important; }
+.popup .review b { font-size:12px !important; }
+.popup [id^="placeReviews-"]:not(:empty) { font-size:13px !important; line-height:1.5 !important; }
+
+/* Marker DOM'u yalnızca yakındaki ve seçili zoom seviyesindeki işletmeler için oluşturulur. */
+.leaflet-marker-icon.place-icon.marker-hidden { display:none !important; }
+
+/* Başlat butonu rota kartları kaydırılırken panelin altında görünür kalır. */
+.search-panel.route-mode .routes {
+  display:flex !important;
+  flex-direction:column !important;
+  overflow:hidden !important;
+}
+.search-panel.route-mode .route-actions {
+  position:sticky !important;
+  bottom:0 !important;
+  margin-top:auto !important;
+}
+</style>
+<style id="v6-final-tweaks">
+.rating-value { font-size:15px !important; }
+.popup .review { font-size:13px !important; line-height:1.5 !important; }
+.popup .review span { font-size:13px !important; line-height:1.5 !important; }
+.popup .review b { font-size:12px !important; }
+.popup [id^="placeReviews-"]:not(:empty) { font-size:13px !important; line-height:1.5 !important; }
+</style>
 </head>
 <body>
 <!--
@@ -1839,38 +2104,92 @@ function updateBusinessMarkerVisibility() {
         }))
         .sort((a, b) => a.distance - b.distance);
 
-    // zoom < 16: gizli; 16-17: yalnızca isim; 18+: ikon ve isim.
-    const labelLimit = zoom >= 19 ? 45 : zoom >= 18 ? 32 : zoom >= 16 ? 22 : 0;
-    const nameOnly = zoom >= 16 && zoom < 18;
-    const labels = new Set(zoom >= 16 ? visible.slice(0, labelLimit).map(x => x.marker) : []);
+    // Uzakta gizli; 17-18'de isim; 19+ seviyesinde renkli ikon + isim.
+    const labelLimit = zoom >= 20 ? 60 : zoom >= 19 ? 42 : zoom >= 17 ? 26 : 0;
+    const nameOnly = zoom >= 17 && zoom < 19;
+    const labels = new Set(zoom >= 17 ? visible.slice(0, labelLimit).map(x => x.marker) : []);
 
     businessMarkers.forEach(marker => {
-        const show = zoom >= 16 && bounds.contains(marker.getLatLng()) && labels.has(marker);
-        marker.setOpacity(show ? 1 : 0);
+        const show = zoom >= 17 && bounds.contains(marker.getLatLng()) && labels.has(marker);
+        const isOnMap = map.hasLayer(marker);
+
+        if (show && !isOnMap) marker.addTo(map);
+        else if (!show && isOnMap) map.removeLayer(marker);
+
+        if (!show) return;
         const el = marker.getElement();
         if (!el) return;
-        el.classList.toggle("marker-hidden", !show);
+        el.classList.remove("marker-hidden");
         const body = el.querySelector(".place-marker");
         if (!body) return;
-        body.classList.toggle("label-only", show && nameOnly);
-        body.classList.toggle("label-visible", show);
-        body.classList.toggle("icon-and-label", show && zoom >= 18);
+        body.classList.toggle("label-only", nameOnly);
+        body.classList.toggle("label-visible", true);
+        body.classList.toggle("icon-and-label", zoom >= 19);
     });
 }
-
 // Zoom veya harita sürükleme tamamlanınca marker ve işletme panelini yenile.
 map.on("zoomend moveend", () => {
     updateBusinessMarkerVisibility();
     updateVisibleList();
 });
 
-async function loadMapData(){
-    try{
-        const [placeData,
-        roadData]=await Promise.all([loadJson("./yerler.json"),
-        loadJson("./yollar.json").catch(()=>[])]);
-        businesses=Array.isArray(placeData)?placeData:[];
-        roads=Array.isArray(roadData)?roadData:[];
+async function loadMapData() {
+    const cacheKey = "guvenli_yollar_yerler_cache_v1";
+    let hasCachedPlaces = false;
+
+    try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length) {
+                businesses = parsed;
+                renderBusinessMarkers();
+                hasCachedPlaces = true;
+            }
+        }
+    } catch (cacheError) {
+        console.warn("İşletme önbelleği okunamadı.", cacheError);
+    }
+
+    try {
+        const placeData = await loadJson("./yerler.json");
+        const freshPlaces = Array.isArray(placeData) ? placeData : [];
+        try {
+            localStorage.setItem(cacheKey, JSON.stringify(freshPlaces));
+        } catch (cacheError) {
+            console.warn("İşletme önbelleği kaydedilemedi.", cacheError);
+        }
+
+        if (!hasCachedPlaces || JSON.stringify(freshPlaces) !== JSON.stringify(businesses)) {
+            businesses = freshPlaces;
+            renderBusinessMarkers();
+        }
+
+        // Yol verileri işletmelerin görünmesini bekletmez.
+        loadJson("./yollar.json").then(roadData => {
+            roads = Array.isArray(roadData) ? roadData : [];
+            roads.forEach(road => {
+                if (Array.isArray(road.koordinatlar) && road.koordinatlar.length > 1) {
+                    L.polyline(road.koordinatlar, {
+                        pane: "roadPane",
+                        color: road.tur === "Ana Cadde" ? "#d8a05a" : "#aab3bd",
+                        weight: road.tur === "Ana Cadde" ? 3 : 1.5,
+                        opacity: .48
+                    }).bindPopup(`<b>${escapeHTML(road.isim || "Yol")}</b><br>${escapeHTML(road.tur || "")}`).addTo(map);
+                }
+            });
+        }).catch(error => console.warn("Yol verileri yüklenemedi.", error));
+    } catch (error) {
+        console.error(error);
+        if (!hasCachedPlaces) setStatus("İşletme verileri yüklenemedi. yerler.json dosyasını kontrol edin.");
+    }
+}
+function renderBusinessMarkers() {
+        businessMarkers.forEach(existingMarker => {
+            if (map.hasLayer(existingMarker)) map.removeLayer(existingMarker);
+        });
+        businessMarkers = [];
+
         roads.forEach(r=>{
             if(Array.isArray(r.koordinatlar)&&r.koordinatlar.length>1)L.polyline(r.koordinatlar,
             {
@@ -1908,7 +2227,7 @@ async function loadMapData(){
                 icon:markerIcon,
                 keyboard:true
             }
-            ).addTo(map);
+            );
             marker.bindPopup(safePopup(p));
             marker.on("popupopen",
             ()=>{
@@ -1924,10 +2243,6 @@ async function loadMapData(){
         updateBusinessMarkerVisibility();
         updateVisibleList();
         updateBusinessScores();
-    } catch(e){
-        console.error(e);
-        setStatus("İşletme verileri yüklenemedi. yerler.json dosyasının GitHub deposunda bulunduğunu kontrol edin.");
-    }
 }
 /* 6. GPS konumunu alır ve kullanıcının konumunu haritada gösterir.
  * Konum izni ve HTTPS bağlantısı gerekir.
@@ -2222,83 +2537,92 @@ window.addEventListener("pageshow",
  * İşletmeler, yol özellikleri ve mevcut kullanıcı yorumları
  * üzerinden tahmini bir puan üretir; güvenlik garantisi değildir.
  */
-function routeSafety(coords,
-routeDistance,
-shortestDistance){
-    const sample=[];
-    const stride=Math.max(1,
-    Math.floor(coords.length/60));
-    for(let i=0;
-    i<coords.length;
-    i+=stride)sample.push(coords[i]);
-    const nearby=new Map();
-    businesses.forEach(p=>{
-        const lat=Number(p.lat),
-        lon=Number(p.lon);
-        if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
-        let min=Infinity;
-        for(const pt of sample){
-            const d=distanceKm(pt,
-            [lat,
-            lon]);
-            if(d<min)min=d;
-        }
-        if(min<=.06)nearby.set(placeId(p),
-        p);
+function routeSafety(coords, routeDistance, shortestDistance) {
+    // En fazla 36 örnek nokta kullan; tüm işletmeler için tüm koordinatları tarama.
+    const sample = [];
+    const stride = Math.max(1, Math.ceil(coords.length / 36));
+    for (let i = 0; i < coords.length; i += stride) sample.push(coords[i]);
+    if (coords.length && sample[sample.length - 1] !== coords[coords.length - 1]) {
+        sample.push(coords[coords.length - 1]);
     }
-    );
-    let open=0,
-    unknown=0,
-    closed=0,
-    reviewSum=0,
-    reviewCount=0;
-    nearby.forEach(p=>{
-        if(p._open===true)open++;
-        else if(p._open===false)closed++;
+
+    const latitudes = sample.map(point => Number(point[0]));
+    const longitudes = sample.map(point => Number(point[1]));
+    const minLat = Math.min(...latitudes) - 0.001;
+    const maxLat = Math.max(...latitudes) + 0.001;
+    const minLon = Math.min(...longitudes) - 0.001;
+    const maxLon = Math.max(...longitudes) + 0.001;
+
+    const nearby = new Map();
+    businesses.forEach(place => {
+        const lat = Number(place.lat), lon = Number(place.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        // Yaklaşık 100 m'lik geniş kutunun dışındakiler için mesafe hesabı yapma.
+        if (lat < minLat || lat > maxLat || lon < minLon || lon > maxLon) return;
+
+        for (const point of sample) {
+            if (distanceKm(point, [lat, lon]) <= 0.06) {
+                nearby.set(placeId(place), place);
+                break;
+            }
+        }
+    });
+
+    let open = 0, unknown = 0, closed = 0, reviewSum = 0, reviewCount = 0;
+    nearby.forEach(place => {
+        if (place._open === true) open++;
+        else if (place._open === false) closed++;
         else unknown++;
-        const rating=safetyAverages[placeId(p)];
-        if(rating){
-            reviewSum+=rating.average;
+
+        const rating = safetyAverages[placeId(place)];
+        if (rating) {
+            reviewSum += rating.average;
             reviewCount++;
         }
-    }
-    );
-    let mainRoadSamples=0;
-    sample.forEach(pt=>{
-        const near=roads.some(r=>r.tur==="Ana Cadde"&&Array.isArray(r.koordinatlar)&&r.koordinatlar.some(c=>distanceKm(pt,
-        [+c[0],
-        +c[1]])<=.035));
-        if(near)mainRoadSamples++;
-    }
-    );
-    const mainPct=sample.length?Math.round(mainRoadSamples/sample.length*100):0;
-    const detour=shortestDistance>0?Math.max(0,
-    (routeDistance-shortestDistance)/shortestDistance):0;
-    // Ağırlıklar 100 puana normalize edilir; eksik veri güvenli kabul edilmez.
-    const openScore=Math.min(25,
-    open*2.5);
-    const mainScore=mainPct*.30;
-    const reviewScore=reviewCount?((reviewSum/reviewCount)-1)*6.25:0;
-    const dataCoverage=Math.min(1,
-    (open+closed+unknown)/5);
-    const uncertaintyPenalty=unknown*0.8;
-    const detourPenalty=Math.min(25,
-    detour*55);
-    const score=Math.max(1,
-    Math.min(100,
-    Math.round(35+openScore+mainScore+reviewScore-uncertaintyPenalty-detourPenalty)));
+    });
+
+    // Ana cadde noktalarını da önce rota sınırına göre filtrele.
+    const mainRoadPoints = [];
+    roads.forEach(road => {
+        if (road.tur !== "Ana Cadde" || !Array.isArray(road.koordinatlar)) return;
+        road.koordinatlar.forEach(point => {
+            const lat = Number(point[0]), lon = Number(point[1]);
+            if (lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon) {
+                mainRoadPoints.push([lat, lon]);
+            }
+        });
+    });
+
+    let mainRoadSamples = 0;
+    sample.forEach(point => {
+        for (const roadPoint of mainRoadPoints) {
+            if (distanceKm(point, roadPoint) <= 0.035) {
+                mainRoadSamples++;
+                break;
+            }
+        }
+    });
+
+    const mainPct = sample.length ? Math.round(mainRoadSamples / sample.length * 100) : 0;
+    const detour = shortestDistance > 0
+        ? Math.max(0, (routeDistance - shortestDistance) / shortestDistance)
+        : 0;
+
+    const openScore = Math.min(25, open * 2.5);
+    const mainScore = mainPct * 0.30;
+    const reviewScore = reviewCount ? ((reviewSum / reviewCount) - 1) * 6.25 : 0;
+    const uncertaintyPenalty = unknown * 0.8;
+    const detourPenalty = Math.min(25, detour * 55);
+    const score = Math.max(1, Math.min(100,
+        Math.round(35 + openScore + mainScore + reviewScore - uncertaintyPenalty - detourPenalty)
+    ));
+
     return {
-        score,
-        open,
-        closed,
-        unknown,
-        mainPct,
-        reviewAverage:reviewCount?reviewSum/reviewCount:null,
-        reviewCount,
-        nearbyCount:nearby.size,
-        detourPct:Math.round(detour*100)
-    }
-    ;
+        score, open, closed, unknown, mainPct,
+        reviewAverage: reviewCount ? reviewSum / reviewCount : null,
+        reviewCount, nearbyCount: nearby.size,
+        detourPct: Math.round(detour * 100)
+    };
 }
 /* 8. Hedef seçimi ve Valhalla yaya rotası isteği.
  * Hedef seçilince işletme listesi gizlenir; Valhalla'dan
@@ -2444,17 +2768,15 @@ async function chooseTarget(lat, lon, name = "Seçilen nokta") {
 function renderSelectedRouteSummary(index) {
     const item = routeResults[index], summary = $("selectedRouteSummary");
     if (!item || !summary) return;
-    const km = (Number(item.route.distance)/1000).toFixed(2);
-    const minutes = Math.max(1,Math.round(Number(item.route.duration)/60));
+    const km = (Number(item.route.distance) / 1000).toFixed(2);
+    const minutes = Math.max(1, Math.round(Number(item.route.duration) / 60));
     const a = item.analysis;
-    const review = a.reviewAverage === null ? "Henüz yeterli kullanıcı güvenlik yorumu bulunmuyor."
-        : `Kullanıcı güvenlik ortalaması ${a.reviewAverage.toFixed(1)}/5 (${a.reviewCount} işletme verisi).`;
-    const level = a.score >= 75 ? "Görece yüksek puan" : a.score >= 50 ? "Orta düzey puan" : "Düşük puan";
     summary.hidden = false;
     summary.innerHTML = `
-      <div class="summary-eyebrow">SEÇİLİ ROTA · ${index+1}. ALTERNATİF</div>
+      <div class="summary-eyebrow">SEÇİLİ ROTA · ${index + 1}. ALTERNATİF</div>
       <div class="summary-title-row">
-        <div><h5>${index===0 ? "En yüksek puanlı rota" : "Seçtiğiniz rota"}</h5><p>${level} · Tahmini değerlendirme</p></div>
+        <div><h5>${index === 0 ? "En yüksek puanlı rota" : "Seçtiğiniz rota"}</h5>
+          <p>Güvenlik karşılaştırma puanı</p></div>
         <div class="summary-score"><strong>${a.score}</strong><span>/100</span></div>
       </div>
       <div class="summary-metrics">
@@ -2463,10 +2785,7 @@ function renderSelectedRouteSummary(index) {
         <div><b>🟢 ${a.open}</b><span>Açık işletme</span></div>
         <div><b>🛣 %${a.mainPct}</b><span>Ana cadde oranı</span></div>
       </div>
-      <div class="summary-explain"><b>Bu puan nasıl oluşuyor?</b>
-        <p>Açık işletmeler, ana cadde kullanımı ve mevcut kullanıcı değerlendirmeleri dikkate alınır. ${review}</p>
-      </div>
-      <div class="summary-disclaimer">Bu puan karşılaştırma amaçlı tahmini bir göstergedir; gerçek güvenliği garanti etmez.</div>`;
+      <div class="summary-disclaimer">Puan, mevcut harita ve kullanıcı verileriyle oluşturulan tahmini bir karşılaştırmadır.</div>`;
 }
 function selectRoute(index) {
     if (!routeResults[index]) return;
@@ -3181,236 +3500,3 @@ $("openVisibleList").addEventListener("click", () => {
 </script>
 </body>
 </html>
-
-<style>
-.place-marker.label-only { width:auto!important; min-width:0; height:auto!important; border:0!important;
- border-radius:7px!important; background:rgba(255,255,255,.97)!important; color:#34465b!important;
- box-shadow:0 2px 8px rgba(36,53,72,.16)!important; padding:4px 7px; }
-.place-marker.label-only .symbol { display:none!important; }
-.place-marker.label-only .marker-name { position:static!important; display:block!important; max-width:145px!important;
- opacity:1!important; transform:none!important; padding:0!important; overflow:hidden; font-size:10px; line-height:1.25; }
-.popup [id^="placeScore-"] { display:block; margin-top:9px; }
-.rating-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:7px; }
-.rating-card { display:flex; align-items:center; gap:8px; min-width:0; padding:10px 9px;
- border:1px solid #e5ebf1; border-radius:11px; background:#fbfcfe; }
-.rating-card.business-rating { background:#fffaf0; border-color:#f2e5c7; }
-.rating-card.safety-rating { background:#f1f8f4; border-color:#d7eadf; }
-.rating-icon { flex:0 0 auto; font-size:20px; }
-.rating-card strong { display:block; color:#26384d; font-size:20px; line-height:1.1; }
-.rating-card strong small { font-size:11px; color:#718096; font-weight:600; }
-.rating-card div span { display:block; margin-top:4px; color:#526276; font-size:10px; line-height:1.25; }
-.rating-count { margin-top:7px; color:#718096; font-size:10px; text-align:right; }
-.selected-route-summary { margin:10px 0 12px; padding:13px; border:1px solid #dce8e2; border-radius:14px;
- background:linear-gradient(145deg,#f5faf7,#fff); box-shadow:0 3px 12px rgba(34,73,54,.06); }
-.selected-route-summary[hidden] { display:none!important; }
-.summary-eyebrow { color:#398064; font-size:9px; font-weight:800; letter-spacing:.09em; }
-.summary-title-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:5px; }
-.summary-title-row h5 { margin:0; color:#26384d; font-size:14px; }
-.summary-title-row p { margin:4px 0 0; color:#718096; font-size:10px; line-height:1.35; }
-.summary-score { flex:0 0 auto; color:#16845b; white-space:nowrap; }
-.summary-score strong { font-size:27px; line-height:1; }
-.summary-score span { font-size:10px; color:#718096; }
-.summary-metrics { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px; }
-.summary-metrics div { padding:8px; border-radius:9px; background:#fff; border:1px solid #e9eef1; }
-.summary-metrics b { display:block; color:#33465b; font-size:12px; }
-.summary-metrics span { display:block; margin-top:3px; color:#7a8797; font-size:9px; }
-.summary-explain { margin-top:10px; padding-top:9px; border-top:1px solid #e2ebe5; }
-.summary-explain b { color:#3b5369; font-size:10px; }
-.summary-explain p { margin:4px 0 0; color:#637286; font-size:10px; line-height:1.5; }
-.summary-disclaimer { margin-top:8px; color:#8a95a3; font-size:9px; line-height:1.35; }
-.route-list-heading { margin:10px 0 4px; color:#64748b; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
-@media(max-width:600px) { .selected-route-summary {padding:11px;} .summary-score strong{font-size:24px;}
- .rating-grid{gap:6px;} .rating-card{padding:8px 6px;gap:5px;} .rating-card strong{font-size:18px;}
- .rating-card div span{font-size:9px;} }
-</style>
-
-
-<style>
-/* İşletme marker'ları: uzakta gizli, orta mesafede yalnız ad, yakında ikon + ad */
-.leaflet-div-icon.place-icon { overflow:visible!important; background:transparent!important; border:0!important; }
-.place-marker { position:relative!important; overflow:visible!important; }
-.place-marker.label-only {
- display:block!important; width:max-content!important; min-width:0!important; max-width:165px!important;
- height:auto!important; padding:5px 8px!important; border:1px solid #dce5ed!important; border-radius:7px!important;
- background:#fff!important; color:#25384d!important; box-shadow:0 2px 8px rgba(28,45,65,.2)!important;
-}
-.place-marker.label-only .symbol { display:none!important; }
-.place-marker.label-only .marker-name {
- position:static!important; display:block!important; width:auto!important; max-width:150px!important; height:auto!important;
- padding:0!important; margin:0!important; opacity:1!important; overflow:hidden!important; transform:none!important;
- background:transparent!important; box-shadow:none!important; color:#25384d!important; font-size:11px!important;
- font-weight:700!important; line-height:1.25!important; white-space:nowrap!important; text-overflow:ellipsis!important;
-}
-.place-marker.icon-and-label .symbol { display:block!important; }
-.place-marker.icon-and-label .marker-name { display:block!important; max-width:145px!important; opacity:1!important; }
-
-/* Kullanıcının konumu: belirgin mavi yön oku ve doğruluk halkası */
-.leaflet-div-icon.user-position-icon { width:42px!important; height:42px!important; background:transparent!important; border:0!important; overflow:visible!important; }
-.user-direction-wrap {
- position:relative!important; width:42px!important; height:42px!important; border-radius:50%!important;
- background:rgba(37,117,220,.19)!important; border:2px solid #fff!important;
- box-shadow:0 0 0 2px rgba(37,117,220,.55),0 2px 10px rgba(15,55,105,.35)!important;
-}
-.user-direction-arrow {
- position:absolute!important; left:12px!important; top:3px!important; width:0!important; height:0!important;
- border-left:8px solid transparent!important; border-right:8px solid transparent!important;
- border-bottom:27px solid #1267d5!important; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important;
- transform-origin:50% 72%!important; transition:transform .18s linear!important;
-}
-.user-direction-center {
- position:absolute!important; left:15px!important; top:15px!important; width:9px!important; height:9px!important;
- border:2px solid #fff!important; border-radius:50%!important; background:#084b9c!important; z-index:2!important;
-}
-
-/* İşletme bilgi paneli: puanlar iki ayrı büyük bölümde */
-.leaflet-popup-content-wrapper { border-radius:16px!important; }
-.leaflet-popup-content { width:300px!important; max-width:calc(100vw - 58px)!important; margin:14px 15px!important; }
-.popup { width:100%!important; max-width:100%!important; }
-.popup h3 { font-size:16px!important; margin-bottom:7px!important; }
-.popup-stat { line-height:1.55!important; font-size:12px!important; }
-.rating-section { display:block; margin:10px 0; padding:11px 12px; border:1px solid #e4eaf0; border-radius:12px; }
-.rating-section.business-rating { background:#fffaf0; border-color:#f0dfb8; }
-.rating-section.safety-rating { background:#f1f8f4; border-color:#d4e9dc; }
-.rating-heading { display:flex; align-items:center; gap:9px; }
-.rating-symbol { flex:0 0 28px; font-size:25px; text-align:center; }
-.rating-heading strong { display:block; font-size:13px; color:#26384d; }
-.rating-heading small { display:block; margin-top:3px; font-size:10px; line-height:1.35; color:#718096; }
-.rating-value { margin:9px 0 0 37px; font-size:24px; font-weight:800; color:#25384d; }
-.rating-value span { margin-left:5px; font-size:11px; font-weight:600; color:#718096; }
-.rating-count { margin-top:5px; text-align:right; color:#778598; font-size:10px; }
-.rating-empty { padding:11px; border-radius:10px; background:#f5f7fa; }
-.rating-empty strong { display:block; font-size:12px; color:#3b4d61; }
-.rating-empty span { display:block; margin-top:5px; color:#718096; font-size:11px; line-height:1.45; }
-
-/* İşletmeler paneli kapatma ve tekrar açma */
-.visible-list-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
-.visible-list-head h4 { margin:0!important; }
-.visible-list-close {
- display:flex; align-items:center; justify-content:center; width:30px; height:30px; flex:0 0 30px;
- border:0; border-radius:8px; background:#eef2f6; color:#34465b; font-size:23px; line-height:1; cursor:pointer;
-}
-.visible-list-close:hover { background:#e1e8ef; }
-.open-visible-list {
- position:absolute; z-index:670; left:18px; bottom:20px; padding:10px 13px;
- border:1px solid #dbe4ec; border-radius:10px; background:#fff; color:#31465c;
- font-size:12px; font-weight:700; box-shadow:0 3px 12px rgba(30,50,70,.18); cursor:pointer;
-}
-.open-visible-list[hidden] { display:none!important; }
-@media(max-width:600px) {
- .leaflet-popup-content { width:min(300px,calc(100vw - 58px))!important; }
- .open-visible-list { left:10px; bottom:68px; }
-}
-</style>
-
-
-<style>
-/* İşletme değerlendirmeleri: puanlar belirgin ama kompakt; yorumlar okunaklı. */
-.leaflet-popup-content { width: 292px !important; }
-.rating-section {
-    display:flex !important;
-    align-items:center !important;
-    justify-content:space-between !important;
-    gap:10px !important;
-    margin:7px 0 !important;
-    padding:8px 10px !important;
-    min-height:0 !important;
-    border-radius:10px !important;
-}
-.rating-heading { flex:1 1 auto !important; min-width:0 !important; gap:7px !important; }
-.rating-symbol { flex:0 0 22px !important; width:22px !important; font-size:19px !important; }
-.rating-heading strong { font-size:12px !important; line-height:1.25 !important; }
-.rating-heading small { margin-top:2px !important; font-size:9px !important; line-height:1.25 !important; }
-.rating-value {
-    flex:0 0 auto !important;
-    margin:0 !important;
-    font-size:19px !important;
-    line-height:1.1 !important;
-    white-space:nowrap !important;
-}
-.rating-value span { display:block !important; margin:3px 0 0 !important; font-size:9px !important; text-align:right !important; }
-.rating-count { margin-top:4px !important; font-size:9px !important; }
-
-/* Yorum yazıları puan kartlarından ayrı ve daha rahat okunur. */
-.popup [id^="placeReviews-"]:not(:empty) {
-    margin-top:7px !important;
-    padding:7px 9px !important;
-    border-radius:9px !important;
-    background:#f7f9fb !important;
-}
-.popup .review {
-    padding:8px 1px !important;
-    font-size:13px !important;
-    line-height:1.5 !important;
-    color:#34465b !important;
-}
-.popup .review b {
-    margin-bottom:3px !important;
-    font-size:11px !important;
-    line-height:1.3 !important;
-    color:#25384d !important;
-}
-.popup .review span {
-    display:block !important;
-    font-size:13px !important;
-    line-height:1.5 !important;
-    overflow-wrap:anywhere !important;
-}
-.popup [id^="placeReviews-"]:empty { display:none !important; }
-
-/* Rota seçilmeden önceki klasik su damlası konum simgesi */
-.leaflet-div-icon.user-position-drop {
-    width:30px !important; height:40px !important;
-    background:transparent !important; border:0 !important;
-}
-.user-drop-pin {
-    position:absolute !important;
-    left:4px !important; top:2px !important;
-    width:22px !important; height:22px !important;
-    border-radius:50% 50% 50% 0 !important;
-    transform:rotate(-45deg) !important;
-    background:linear-gradient(145deg,#4c91e8,#1763bd) !important;
-    border:2px solid #fff !important;
-    box-shadow:0 2px 7px rgba(17,54,101,.35) !important;
-}
-.user-drop-dot {
-    position:absolute !important;
-    width:7px !important; height:7px !important;
-    left:5.5px !important; top:5.5px !important;
-    border-radius:50% !important;
-    background:#fff !important;
-}
-
-/* Rota seçildikten sonra: sabit mavi daire, yönü belirten gölgeli mavi üçgen */
-.leaflet-div-icon.user-position-active {
-    width:40px !important; height:40px !important;
-    background:transparent !important; border:0 !important;
-}
-.user-direction-wrap {
-    width:36px !important; height:36px !important;
-    margin:2px !important;
-    border-radius:50% !important;
-    background:rgba(45,126,220,.24) !important;
-    border:2px solid #fff !important;
-    box-shadow:0 0 0 2px rgba(35,111,204,.55),0 2px 8px rgba(20,65,120,.28) !important;
-}
-.user-direction-arrow {
-    position:absolute !important;
-    left:10px !important; top:3px !important;
-    width:0 !important; height:0 !important;
-    border-left:8px solid transparent !important;
-    border-right:8px solid transparent !important;
-    border-bottom:23px solid #145cae !important;
-    filter:drop-shadow(0 2px 2px rgba(5,35,75,.55)) !important;
-    transform-origin:50% 72% !important;
-    transition:transform .2s ease-out !important;
-}
-.user-direction-center {
-    position:absolute !important;
-    left:13px !important; top:13px !important;
-    width:8px !important; height:8px !important;
-    border:2px solid #fff !important;
-    border-radius:50% !important;
-    background:#1d65b6 !important;
-    z-index:2 !important;
-}
-</style>
