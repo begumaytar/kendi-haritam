@@ -1353,6 +1353,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
         <button type="button" id="clearTarget" class="icon-close" aria-label="Hedefi temizle" title="Hedefi temizle">×</button>
     </div>
+    <div id="selectedRouteSummary" class="selected-route-summary" hidden></div>
+    <div class="route-list-heading">Rota alternatifleri</div>
     <div id="routeCards"></div>
     <div class="route-actions">
         <button id="startRoute" class="btn green" disabled>Seçili rotayı başlat</button>
@@ -1646,7 +1648,15 @@ async function loadPlaceReviews(place){
     const avg=k=>(data.reduce((s,
     r)=>s+Number(r[k]),
     0)/data.length).toFixed(1);
-    scoreEl.textContent=`★ ${avg("rating")}/5 işletme · 🛡 ${avg("safety_rating")}/5 güvenlik · ${data.length} yorum`;
+    scoreEl.innerHTML = `
+      <div class="rating-grid">
+        <div class="rating-card business-rating"><span class="rating-icon">★</span><div>
+          <strong>${avg("rating")}<small>/5</small></strong><span>İşletme değerlendirmesi</span>
+        </div></div>
+        <div class="rating-card safety-rating"><span class="rating-icon">🛡</span><div>
+          <strong>${avg("safety_rating")}<small>/5</small></strong><span>Güvenlik değerlendirmesi</span>
+        </div></div>
+      </div><div class="rating-count">${data.length} kullanıcı değerlendirmesi</div>`;
     if(reviewEl){
         reviewEl.innerHTML="";
         data.slice(0,
@@ -1798,46 +1808,28 @@ name){
  */
 
 /*
- * İşletme kalabalığını azaltmak için yakınlaştırma seviyesine göre görünüm:
- * zoom < 14: işletme işaretçileri gizli
- * zoom 14-15: yalnızca küçük kategori simgeleri
- * zoom 16: merkeze yakın en fazla 10 işletmenin adı
- * zoom 17: en fazla 22 işletmenin adı
- * zoom 18+: en fazla 36 işletmenin adı
+ * 3 kademe: uzakta gizli, yaklaşınca yalnızca isim, çok yaklaşınca ikon + isim.
  */
 function updateBusinessMarkerVisibility() {
     if (!businessMarkers.length) return;
-
-    const zoom = map.getZoom();
-    const bounds = map.getBounds();
-    const center = map.getCenter();
-    const visible = businessMarkers
-        .filter(marker => bounds.contains(marker.getLatLng()))
-        .map(marker => ({
-            marker,
-            distance: distanceKm(
-                [center.lat, center.lng],
-                [marker.getLatLng().lat, marker.getLatLng().lng]
-            )
-        }))
-        .sort((a, b) => a.distance - b.distance);
-
-    const labelLimit = zoom >= 18 ? 36 : zoom >= 17 ? 22 : zoom >= 16 ? 10 : 0;
-    const labelMarkers = new Set(
-        zoom >= 16 ? visible.slice(0, labelLimit).map(item => item.marker) : []
-    );
-
+    const zoom = map.getZoom(), bounds = map.getBounds(), center = map.getCenter();
+    const visible = businessMarkers.filter(m => bounds.contains(m.getLatLng()))
+        .map(marker => ({marker, distance: distanceKm(
+            [center.lat, center.lng], [marker.getLatLng().lat, marker.getLatLng().lng]
+        )})).sort((a,b) => a.distance-b.distance);
+    const limit = zoom >= 19 ? 36 : zoom >= 18 ? 24 : zoom >= 16 ? 14 : 0;
+    const labels = new Set(zoom >= 16 ? visible.slice(0,limit).map(x=>x.marker) : []);
     businessMarkers.forEach(marker => {
-        const inBounds = bounds.contains(marker.getLatLng());
-        const shouldShow = zoom >= 14 && inBounds;
-        marker.setOpacity(shouldShow ? 1 : 0);
-
-        const iconElement = marker.getElement();
-        if (iconElement) {
-            iconElement.classList.toggle("marker-hidden", !shouldShow);
-            const markerBody = iconElement.querySelector(".place-marker");
-            if (markerBody) {
-                markerBody.classList.toggle("label-visible", labelMarkers.has(marker));
+        const show = zoom >= 16 && bounds.contains(marker.getLatLng());
+        marker.setOpacity(show ? 1 : 0);
+        const el = marker.getElement();
+        if (el) {
+            el.classList.toggle("marker-hidden", !show);
+            const body = el.querySelector(".place-marker");
+            if (body) {
+                const label = labels.has(marker);
+                body.classList.toggle("label-visible", label);
+                body.classList.toggle("label-only", label && zoom < 18);
             }
         }
     });
@@ -2408,9 +2400,37 @@ async function chooseTarget(lat, lon, name = "Seçilen nokta") {
     }
 }
 
+function renderSelectedRouteSummary(index) {
+    const item = routeResults[index], summary = $("selectedRouteSummary");
+    if (!item || !summary) return;
+    const km = (Number(item.route.distance)/1000).toFixed(2);
+    const minutes = Math.max(1,Math.round(Number(item.route.duration)/60));
+    const a = item.analysis;
+    const review = a.reviewAverage === null ? "Henüz yeterli kullanıcı güvenlik yorumu bulunmuyor."
+        : `Kullanıcı güvenlik ortalaması ${a.reviewAverage.toFixed(1)}/5 (${a.reviewCount} işletme verisi).`;
+    const level = a.score >= 75 ? "Görece yüksek puan" : a.score >= 50 ? "Orta düzey puan" : "Düşük puan";
+    summary.hidden = false;
+    summary.innerHTML = `
+      <div class="summary-eyebrow">SEÇİLİ ROTA · ${index+1}. ALTERNATİF</div>
+      <div class="summary-title-row">
+        <div><h5>${index===0 ? "En yüksek puanlı rota" : "Seçtiğiniz rota"}</h5><p>${level} · Tahmini değerlendirme</p></div>
+        <div class="summary-score"><strong>${a.score}</strong><span>/100</span></div>
+      </div>
+      <div class="summary-metrics">
+        <div><b>🚶 ${minutes} dk</b><span>Tahmini süre</span></div>
+        <div><b>📍 ${km} km</b><span>Yürüme mesafesi</span></div>
+        <div><b>🟢 ${a.open}</b><span>Açık işletme</span></div>
+        <div><b>🛣 %${a.mainPct}</b><span>Ana cadde oranı</span></div>
+      </div>
+      <div class="summary-explain"><b>Bu puan nasıl oluşuyor?</b>
+        <p>Açık işletmeler, ana cadde kullanımı ve mevcut kullanıcı değerlendirmeleri dikkate alınır. ${review}</p>
+      </div>
+      <div class="summary-disclaimer">Bu puan karşılaştırma amaçlı tahmini bir göstergedir; gerçek güvenliği garanti etmez.</div>`;
+}
 function selectRoute(index) {
     if (!routeResults[index]) return;
     selectedRoute = index;
+    renderSelectedRouteSummary(index);
 
     routeLayers.forEach((layer, layerIndex) => {
         const active = layerIndex === index;
@@ -2453,6 +2473,7 @@ function clearSelectedTarget(options = {}) {
     }
 
     $("routeCards").innerHTML = "";
+    const rs = $("selectedRouteSummary"); if (rs) { rs.hidden=true; rs.innerHTML=""; }
     $("routeArea").style.display = "none";
     $("startRoute").disabled = true;
     $("searchPanel").classList.remove("route-mode");
@@ -3086,3 +3107,45 @@ document.addEventListener("click", event => {
 </script>
 </body>
 </html>
+
+<style>
+.place-marker.label-only { width:auto!important; min-width:0; height:auto!important; border:0!important;
+ border-radius:7px!important; background:rgba(255,255,255,.97)!important; color:#34465b!important;
+ box-shadow:0 2px 8px rgba(36,53,72,.16)!important; padding:4px 7px; }
+.place-marker.label-only .symbol { display:none!important; }
+.place-marker.label-only .marker-name { position:static!important; display:block!important; max-width:145px!important;
+ opacity:1!important; transform:none!important; padding:0!important; overflow:hidden; font-size:10px; line-height:1.25; }
+.popup [id^="placeScore-"] { display:block; margin-top:9px; }
+.rating-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:7px; }
+.rating-card { display:flex; align-items:center; gap:8px; min-width:0; padding:10px 9px;
+ border:1px solid #e5ebf1; border-radius:11px; background:#fbfcfe; }
+.rating-card.business-rating { background:#fffaf0; border-color:#f2e5c7; }
+.rating-card.safety-rating { background:#f1f8f4; border-color:#d7eadf; }
+.rating-icon { flex:0 0 auto; font-size:20px; }
+.rating-card strong { display:block; color:#26384d; font-size:20px; line-height:1.1; }
+.rating-card strong small { font-size:11px; color:#718096; font-weight:600; }
+.rating-card div span { display:block; margin-top:4px; color:#526276; font-size:10px; line-height:1.25; }
+.rating-count { margin-top:7px; color:#718096; font-size:10px; text-align:right; }
+.selected-route-summary { margin:10px 0 12px; padding:13px; border:1px solid #dce8e2; border-radius:14px;
+ background:linear-gradient(145deg,#f5faf7,#fff); box-shadow:0 3px 12px rgba(34,73,54,.06); }
+.selected-route-summary[hidden] { display:none!important; }
+.summary-eyebrow { color:#398064; font-size:9px; font-weight:800; letter-spacing:.09em; }
+.summary-title-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:5px; }
+.summary-title-row h5 { margin:0; color:#26384d; font-size:14px; }
+.summary-title-row p { margin:4px 0 0; color:#718096; font-size:10px; line-height:1.35; }
+.summary-score { flex:0 0 auto; color:#16845b; white-space:nowrap; }
+.summary-score strong { font-size:27px; line-height:1; }
+.summary-score span { font-size:10px; color:#718096; }
+.summary-metrics { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px; }
+.summary-metrics div { padding:8px; border-radius:9px; background:#fff; border:1px solid #e9eef1; }
+.summary-metrics b { display:block; color:#33465b; font-size:12px; }
+.summary-metrics span { display:block; margin-top:3px; color:#7a8797; font-size:9px; }
+.summary-explain { margin-top:10px; padding-top:9px; border-top:1px solid #e2ebe5; }
+.summary-explain b { color:#3b5369; font-size:10px; }
+.summary-explain p { margin:4px 0 0; color:#637286; font-size:10px; line-height:1.5; }
+.summary-disclaimer { margin-top:8px; color:#8a95a3; font-size:9px; line-height:1.35; }
+.route-list-heading { margin:10px 0 4px; color:#64748b; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+@media(max-width:600px) { .selected-route-summary {padding:11px;} .summary-score strong{font-size:24px;}
+ .rating-grid{gap:6px;} .rating-card{padding:8px 6px;gap:5px;} .rating-card strong{font-size:18px;}
+ .rating-card div span{font-size:9px;} }
+</style>
