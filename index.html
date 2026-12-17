@@ -11,7 +11,7 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}body{overflow:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #246fce38;outline-offset:2px}
 #map{position:absolute;inset:0;background:#edf1f6;z-index:1}.leaflet-container{font:inherit}.leaflet-popup-content-wrapper{border-radius:14px}.leaflet-popup-content{margin:14px;line-height:1.5}
 .panel{position:absolute;z-index:500;background:#fffffffc;border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 26px #24364d14;backdrop-filter:blur(12px)}
-.search-panel{left:20px;top:20px;width:356px;max-width:calc(100vw - 36px);padding:17px}
+.search-panel{left:20px;top:20px;width:356px;max-width:calc(100vw - 36px);padding:17px;z-index:720;max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain}
 .brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.brand strong{font-size:16px;letter-spacing:-.35px}.brand small{color:var(--muted);font-size:11px}
 .search-wrap{position:relative}.search-wrap input{width:100%;height:45px;border:1px solid #e2e8ef;border-radius:12px;background:#f8fafc;padding:0 42px 0 14px;color:var(--ink)}
 .search-wrap input:focus{background:#fff;border-color:var(--blue)}.clear-search{position:absolute;right:8px;top:7px;border:0;background:transparent;color:var(--muted);font-size:20px}
@@ -19,10 +19,10 @@
 #searchResults li{padding:10px;border-bottom:1px solid #edf1f5;display:flex;justify-content:space-between;gap:10px;cursor:pointer;font-size:13px}#searchResults li:hover{background:#f0f6ff;border-radius:8px}
 .hint{font-size:11px;color:var(--muted);margin-top:9px}.account{position:absolute;right:18px;top:18px;z-index:700}.account>button{border:1px solid var(--line);background:white;border-radius:12px;padding:11px 15px;box-shadow:0 5px 18px #24364d18;color:var(--ink);font-weight:650}
 .account-menu,.account-panel{display:none;position:absolute;right:0;top:52px;width:270px;padding:14px}.account-menu button{display:block;width:100%;padding:10px;border:0;background:white;text-align:left;border-radius:8px;color:var(--ink)}.account-menu button:hover{background:var(--soft)}
-.account-panel{top:58px;width:300px;max-height:75vh;overflow:auto}.account-panel input,.account-panel select,.auth input,.auth select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin:5px 0 10px}.account-panel label,.auth label{font-size:12px;font-weight:650;color:#526176}
-.auth{display:none;position:absolute;z-index:800;right:18px;top:75px;width:310px;max-width:calc(100vw - 36px);padding:17px}.auth h3{margin:0 0 12px}.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:10px 13px;font-weight:650}.btn:hover{background:var(--blue-dark)}.btn.secondary{background:#edf3fa;color:#38516e}.btn.green{background:var(--green)}.btn.danger{background:var(--red)}.btn.full{width:100%}
+.account-panel{top:58px;width:300px;max-height:75vh;overflow:auto}.account-panel input,.account-panel select,.auth input,.auth select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin:3px 0 9px;font-family:inherit;font-size:14px;line-height:1.35;color:var(--ink);background:#fff}.auth button{font-family:inherit;font-size:14px;line-height:1.35;font-weight:650}.account-panel label,.auth label{display:block;font-family:inherit;font-size:12px;line-height:1.35;font-weight:650;color:#526176;margin:8px 0 4px}
+.auth{display:none;position:absolute;z-index:850;right:18px;top:75px;width:310px;max-width:calc(100vw - 36px);padding:19px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;color:var(--ink)}.auth h3{margin:0 0 16px;font-family:inherit;font-size:19px;line-height:1.25;font-weight:750;letter-spacing:-.35px;color:var(--ink)}.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:10px 13px;font-weight:650}.btn:hover{background:var(--blue-dark)}.btn.secondary{background:#edf3fa;color:#38516e}.btn.green{background:var(--green)}.btn.danger{background:var(--red)}.btn.full{width:100%}
 .status{position:absolute;z-index:450;top:18px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px #24364d18;font-size:12px;font-weight:600;text-align:center;max-width:calc(100vw - 30px)}
-.routes{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:11px}.routes h4{margin:0 0 8px;font-size:13px}.route-card{width:100%;display:block;text-align:left;background:#fafbfd;border:1px solid #e7ecf1;border-radius:12px;padding:11px 12px;margin:8px 0;color:var(--ink)}.route-card.selected{border:1.5px solid #78b79b;background:#f2f8f4}.route-top{display:flex;justify-content:space-between;font-weight:750;font-size:13px}.route-meta{font-size:11px;color:#65748a;margin-top:5px;line-height:1.5}.score{font-size:15px;color:#287b59;font-weight:800}
+.routes{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:11px;max-height:min(48vh,430px);overflow-y:auto;overscroll-behavior:contain}.routes h4{margin:0 0 8px;font-size:13px}.route-card{width:100%;display:block;text-align:left;background:#fafbfd;border:1px solid #e7ecf1;border-radius:12px;padding:11px 12px;margin:8px 0;color:var(--ink)}.route-card.selected{border:1.5px solid #78b79b;background:#f2f8f4}.route-top{display:flex;justify-content:space-between;font-weight:750;font-size:13px}.route-meta{font-size:11px;color:#65748a;margin-top:5px;line-height:1.5}.score{font-size:15px;color:#287b59;font-weight:800}
 .legend{display:flex;gap:10px 13px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px;margin-top:13px;color:var(--muted);font-size:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.open{background:#20a267}.closed{background:#d94b55}.unknown{background:#8995a5}
 .visible-list{display:none;left:20px;bottom:20px;width:310px;max-height:34vh;overflow:auto;padding:14px}.visible-list h4{margin:0 0 8px;font-size:13px}.visible-item{width:100%;display:flex;justify-content:space-between;text-align:left;background:white;border:0;border-bottom:1px solid var(--line);padding:9px 2px;font-size:12px;color:var(--ink)}
 .navbar{display:none;position:absolute;z-index:650;bottom:18px;left:50%;transform:translateX(-50%);align-items:center;gap:14px;padding:12px 15px;max-width:calc(100vw - 24px);width:max-content}.navbar strong{font-size:13px}.navbar small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
@@ -35,12 +35,21 @@
  border:1.7px solid rgba(255,255,255,.98);box-shadow:0 1px 5px rgba(36,53,72,.20);
  color:#34465b;font-size:10px;font-weight:800;line-height:1;background:#e9eef4;
 }
-.place-marker.open{background:#dff1e7;color:#28764f}
-.place-marker.closed{background:#f4e4e5;color:#a85b61}
+.place-marker.open{background:#ccebd8;color:#176b43;border-color:#fff;box-shadow:0 1px 6px rgba(23,107,67,.28)}
+.place-marker.closed{background:#f2d4d7;color:#a43f4b;border-color:#fff;box-shadow:0 1px 6px rgba(164,63,75,.25)}
 .place-marker.unknown{background:#e9edf2;color:#647487}
 .place-marker .symbol{display:block;transform:translateY(-.2px)}
 .leaflet-div-icon.place-icon{background:transparent;border:0}
 .leaflet-tooltip{border:1px solid #e7ebf0!important;border-radius:8px!important;box-shadow:0 3px 12px #24364d14!important;color:#34465b!important}
+
+
+/* Son arayüz düzeltmeleri */
+@media(max-width:600px){
+ .search-panel{left:10px;top:10px;width:calc(100vw - 20px);max-width:none;max-height:calc(100dvh - 20px);padding:14px}
+ .routes{max-height:42dvh}
+ .visible-list{left:10px;bottom:10px;width:calc(100vw - 20px);max-width:none;max-height:30dvh}
+ .auth{right:10px;top:65px;width:calc(100vw - 20px);max-width:none;max-height:calc(100dvh - 85px);overflow-y:auto}
+}
 
 </style>
 </head>
@@ -255,6 +264,7 @@ function routeSafety(coords,routeDistance,shortestDistance){
 }
 async function chooseTarget(lat,lon,name="Seçilen nokta"){
  if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+ $("visibleList").style.display="none";
  if(!currentPosition()||!gpsReady){setStatus("Rota için konumunuz gerekli. Konum iznini açıp birkaç saniye bekleyin.");startGPS();return;}
  if(targetMarker)map.removeLayer(targetMarker);
  targetMarker=L.marker([lat,lon]).addTo(map).bindPopup(`<b>${escapeHTML(name)}</b>`).openPopup();
