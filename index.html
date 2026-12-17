@@ -1952,12 +1952,23 @@ function calculateBearing(from, to) {
     return deg(Math.atan2(y, x));
 }
 
-function createUserDirectionIcon() {
+function createUserDropIcon() {
+    // Rota seçilmeden önce konum işareti klasik su damlası biçiminde kalır.
     return L.divIcon({
-        className: "user-position-icon",
+        className: "user-position-icon user-position-drop",
+        html: '<div class="user-drop-pin"><span class="user-drop-dot"></span></div>',
+        iconSize: [30, 40],
+        iconAnchor: [15, 38]
+    });
+}
+
+function createUserDirectionIcon() {
+    // Rota seçildikten sonra mavi daire ve üzerinde yönü gösteren gölgeli üçgen.
+    return L.divIcon({
+        className: "user-position-icon user-position-active",
         html: '<div class="user-direction-wrap"><div class="user-direction-arrow"></div><span class="user-direction-center"></span></div>',
-        iconSize: [36, 36],
-        iconAnchor: [18, 18]
+        iconSize: [40, 40],
+        iconAnchor: [20, 20]
     });
 }
 
@@ -2095,7 +2106,8 @@ function updateNavigationProgress(position, gpsHeading = null) {
 }
 
 function updateHeadingBeforeNavigation(position, gpsHeading = null) {
-    if (!userMarker || !position) return;
+    // Rota seçilmeden önce su damlası sabit kalır; yön oku yalnızca rota seçilince etkinleşir.
+    if (!userMarker || !position || !routeResults.length) return;
 
     let heading = Number.isFinite(gpsHeading) && gpsHeading >= 0
         ? gpsHeading
@@ -2132,12 +2144,12 @@ function startGPS(){
         gpsReady=true;
         if(!userMarker){
             userMarker = L.marker(loc, {
-                icon: createUserDirectionIcon(),
+                icon: createUserDropIcon(),
                 zIndexOffset: 2000,
                 keyboard: false,
                 riseOnHover: true
             }).addTo(map).bindPopup("Şu anki konumunuz");
-            userMarker.setIcon(createUserDirectionIcon());
+            userMarker.setIcon(createUserDropIcon());
             map.setView(loc,
             16);
         } 
@@ -2461,6 +2473,23 @@ function selectRoute(index) {
     selectedRoute = index;
     renderSelectedRouteSummary(index);
 
+    // Rota seçildiği anda damla yerine mavi yön göstergesi kullanılır.
+    if (userMarker) {
+        userMarker.setIcon(createUserDirectionIcon());
+        const routeCoords = routeResults[index].coords || [];
+        if (routeCoords.length > 1) {
+            const first = routeCoords[0], second = routeCoords[1];
+            const firstPoint = Array.isArray(first)
+                ? { lat: Number(first[0]), lng: Number(first[1]) }
+                : first;
+            const secondPoint = Array.isArray(second)
+                ? { lat: Number(second[0]), lng: Number(second[1]) }
+                : second;
+            const initialHeading = calculateBearing(firstPoint, secondPoint);
+            if (Number.isFinite(initialHeading)) setUserMarkerHeading(initialHeading);
+        }
+    }
+
     routeLayers.forEach((layer, layerIndex) => {
         const active = layerIndex === index;
         layer.setStyle({
@@ -2486,6 +2515,8 @@ function clearSelectedTarget(options = {}) {
     routeLayers = [];
     routeResults = [];
     selectedRoute = 0;
+
+    if (userMarker) userMarker.setIcon(createUserDropIcon());
 
     if (progressLayer) {
         map.removeLayer(progressLayer);
@@ -3268,5 +3299,118 @@ $("openVisibleList").addEventListener("click", () => {
 @media(max-width:600px) {
  .leaflet-popup-content { width:min(300px,calc(100vw - 58px))!important; }
  .open-visible-list { left:10px; bottom:68px; }
+}
+</style>
+
+
+<style>
+/* İşletme değerlendirmeleri: puanlar belirgin ama kompakt; yorumlar okunaklı. */
+.leaflet-popup-content { width: 292px !important; }
+.rating-section {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:10px !important;
+    margin:7px 0 !important;
+    padding:8px 10px !important;
+    min-height:0 !important;
+    border-radius:10px !important;
+}
+.rating-heading { flex:1 1 auto !important; min-width:0 !important; gap:7px !important; }
+.rating-symbol { flex:0 0 22px !important; width:22px !important; font-size:19px !important; }
+.rating-heading strong { font-size:12px !important; line-height:1.25 !important; }
+.rating-heading small { margin-top:2px !important; font-size:9px !important; line-height:1.25 !important; }
+.rating-value {
+    flex:0 0 auto !important;
+    margin:0 !important;
+    font-size:19px !important;
+    line-height:1.1 !important;
+    white-space:nowrap !important;
+}
+.rating-value span { display:block !important; margin:3px 0 0 !important; font-size:9px !important; text-align:right !important; }
+.rating-count { margin-top:4px !important; font-size:9px !important; }
+
+/* Yorum yazıları puan kartlarından ayrı ve daha rahat okunur. */
+.popup [id^="placeReviews-"]:not(:empty) {
+    margin-top:7px !important;
+    padding:7px 9px !important;
+    border-radius:9px !important;
+    background:#f7f9fb !important;
+}
+.popup .review {
+    padding:8px 1px !important;
+    font-size:13px !important;
+    line-height:1.5 !important;
+    color:#34465b !important;
+}
+.popup .review b {
+    margin-bottom:3px !important;
+    font-size:11px !important;
+    line-height:1.3 !important;
+    color:#25384d !important;
+}
+.popup .review span {
+    display:block !important;
+    font-size:13px !important;
+    line-height:1.5 !important;
+    overflow-wrap:anywhere !important;
+}
+.popup [id^="placeReviews-"]:empty { display:none !important; }
+
+/* Rota seçilmeden önceki klasik su damlası konum simgesi */
+.leaflet-div-icon.user-position-drop {
+    width:30px !important; height:40px !important;
+    background:transparent !important; border:0 !important;
+}
+.user-drop-pin {
+    position:absolute !important;
+    left:4px !important; top:2px !important;
+    width:22px !important; height:22px !important;
+    border-radius:50% 50% 50% 0 !important;
+    transform:rotate(-45deg) !important;
+    background:linear-gradient(145deg,#4c91e8,#1763bd) !important;
+    border:2px solid #fff !important;
+    box-shadow:0 2px 7px rgba(17,54,101,.35) !important;
+}
+.user-drop-dot {
+    position:absolute !important;
+    width:7px !important; height:7px !important;
+    left:5.5px !important; top:5.5px !important;
+    border-radius:50% !important;
+    background:#fff !important;
+}
+
+/* Rota seçildikten sonra: sabit mavi daire, yönü belirten gölgeli mavi üçgen */
+.leaflet-div-icon.user-position-active {
+    width:40px !important; height:40px !important;
+    background:transparent !important; border:0 !important;
+}
+.user-direction-wrap {
+    width:36px !important; height:36px !important;
+    margin:2px !important;
+    border-radius:50% !important;
+    background:rgba(45,126,220,.24) !important;
+    border:2px solid #fff !important;
+    box-shadow:0 0 0 2px rgba(35,111,204,.55),0 2px 8px rgba(20,65,120,.28) !important;
+}
+.user-direction-arrow {
+    position:absolute !important;
+    left:10px !important; top:3px !important;
+    width:0 !important; height:0 !important;
+    border-left:8px solid transparent !important;
+    border-right:8px solid transparent !important;
+    border-bottom:23px solid #145cae !important;
+    filter:drop-shadow(0 2px 2px rgba(5,35,75,.55)) !important;
+    transform-origin:50% 72% !important;
+    transition:transform .2s ease-out !important;
+}
+.user-direction-center {
+    position:absolute !important;
+    left:13px !important; top:13px !important;
+    width:8px !important; height:8px !important;
+    border:2px solid #fff !important;
+    border-radius:50% !important;
+    background:#1d65b6 !important;
+    z-index:2 !important;
 }
 </style>
