@@ -819,7 +819,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 .route-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(105px, .8fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-top: 9px;
 }
@@ -1202,6 +1202,130 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     line-height: 1.6;
 }
 
+
+/* Sunum ve kullanım geri bildirimleri: daha dengeli bilgi hiyerarşisi. */
+#routeCards {
+    font-size: 11px;
+    line-height: 1.4;
+    color: #64748b;
+}
+#routeCards:empty {
+    display: none;
+}
+#routeCards:not(:has(.route-card)) {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: #f7f9fb;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.popup [id^="placeReviews-"] {
+    margin-top: 6px;
+    color: #718096;
+    font-size: 10px;
+    line-height: 1.4;
+}
+.popup [id^="placeReviews-"]:empty {
+    display: none;
+}
+.popup [id^="placeReviews-"]:not(:empty) {
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: #f7f9fb;
+}
+.popup .review {
+    padding: 6px 0;
+    font-size: 10px;
+    line-height: 1.4;
+}
+.popup .review b {
+    margin-bottom: 2px;
+    font-size: 10px;
+}
+.popup .popup-stat {
+    font-size: 10px;
+    line-height: 1.45;
+}
+.route-heading small {
+    font-size: 10px;
+}
+.route-card .route-meta {
+    font-size: 10px;
+}
+.route-actions {
+    grid-template-columns: minmax(0, 1fr);
+}
+.route-actions .btn {
+    width: 100%;
+}
+.route-loading {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: #f7f9fb;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+
+/* GPS konum oku: üçgen kuzeye bakar ve gerçek yön açısıyla döndürülür. */
+.leaflet-div-icon.user-position-icon,
+.leaflet-div-icon.destination-position-icon {
+    background: transparent;
+    border: 0;
+}
+.user-direction-wrap {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(42, 116, 198, .13);
+    border: 1px solid rgba(42, 116, 198, .24);
+    box-shadow: 0 2px 8px rgba(27, 76, 135, .2);
+}
+.user-direction-arrow {
+    position: absolute;
+    left: 10px;
+    top: 4px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 21px solid #246fc4;
+    filter: drop-shadow(0 1px 2px rgba(15, 45, 85, .28));
+    transform-origin: 50% 68%;
+    transition: transform .18s linear;
+}
+.user-direction-center {
+    position: absolute;
+    left: 13px;
+    top: 13px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #164f96;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.destination-pin {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid white;
+    border-radius: 50% 50% 50% 5px;
+    transform: rotate(-45deg);
+    background: #d64f57;
+    color: white;
+    box-shadow: 0 3px 10px rgba(70, 30, 30, .3);
+}
+.destination-pin span {
+    transform: rotate(45deg);
+    font-size: 12px;
+    line-height: 1;
+}
+
 </style>
 </head>
 <body>
@@ -1232,7 +1356,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div id="routeCards"></div>
     <div class="route-actions">
         <button id="startRoute" class="btn green" disabled>Seçili rotayı başlat</button>
-        <button id="clearTargetText" class="btn secondary">Hedefi temizle</button>
+        
     </div>
 </div>
   <div class="legend"><span><i class="dot open"></i>Açık</span><span><i class="dot closed"></i>Kapalı</span><span><i class="dot unknown"></i>Saat bilinmiyor</span><span>☕ Kafe · 🍴 Yeme-içme · ✚ Sağlık · 🛒 Market</span></div>
@@ -1268,6 +1392,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <!-- Supabase JS: veritabanı ve kullanıcı oturumu bağlantısı -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
 
 "use strict";
 /* Supabase: publishable/anon anahtarı istemci tarafında kullanılabilir.
@@ -1377,9 +1502,13 @@ selectedRoute=0;
 let targetMarker=null,
 activePlace=null,
 navigating=false,
-safetyAverages={
-}
-;
+safetyAverages={};
+let progressLayer=null,
+activeRouteCoords=[],
+activeRouteCumulative=[],
+lastProgressMeters=0,
+lastGpsPoint=null,
+lastHeading=0;
 let ratingValue=0,
 safetyValue=0;
 /* 2. Konum ve veri yardımcıları
@@ -1782,6 +1911,187 @@ async function loadMapData(){
 /* 6. GPS konumunu alır ve kullanıcının konumunu haritada gösterir.
  * Konum izni ve HTTPS bağlantısı gerekir.
  */
+
+/*
+ * CANLI YAYA NAVİGASYONU
+ * - Konum oku cihazın GPS hareket yönüne göre döner.
+ * - GPS yön bilgisi gelmiyorsa son iki konumdan yön hesaplanır.
+ * - Rota üzerindeki en yakın nokta bulunur ve ilerleme yüzdesi hesaplanır.
+ * - Tamamlanan bölüm yeşil/kalın çizgiyle ayrıca vurgulanır.
+ * İlerleme yalnızca gerçek GPS güncellemeleri geldikçe değişir; yapay animasyon değildir.
+ */
+function calculateBearing(from, to) {
+    const rad = value => value * Math.PI / 180;
+    const deg = value => (value * 180 / Math.PI + 360) % 360;
+    const lat1 = rad(from.lat), lat2 = rad(to.lat);
+    const dLon = rad(to.lng - from.lng);
+    const y = Math.sin(dLon) * Math.cos(lat2);
+    const x = Math.cos(lat1) * Math.sin(lat2) -
+        Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    return deg(Math.atan2(y, x));
+}
+
+function createUserDirectionIcon() {
+    return L.divIcon({
+        className: "user-position-icon",
+        html: '<div class="user-direction-wrap"><div class="user-direction-arrow"></div><span class="user-direction-center"></span></div>',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+    });
+}
+
+function createDestinationIcon() {
+    return L.divIcon({
+        className: "destination-position-icon",
+        html: '<div class="destination-pin"><span>★</span></div>',
+        iconSize: [32, 40],
+        iconAnchor: [16, 38]
+    });
+}
+
+function setUserMarkerHeading(degrees) {
+    if (!userMarker || !Number.isFinite(degrees)) return;
+    lastHeading = (degrees + 360) % 360;
+    const element = userMarker.getElement();
+    const arrow = element?.querySelector(".user-direction-arrow");
+    if (arrow) arrow.style.transform = `rotate(${lastHeading}deg)`;
+}
+
+function prepareActiveRouteProgress(coords) {
+    activeRouteCoords = Array.isArray(coords) ? coords : [];
+    activeRouteCumulative = [0];
+    lastProgressMeters = 0;
+    lastGpsPoint = null;
+
+    for (let i = 1; i < activeRouteCoords.length; i++) {
+        const previous = activeRouteCoords[i - 1];
+        const current = activeRouteCoords[i];
+        const segmentKm = distanceKm(previous, current);
+        activeRouteCumulative.push(
+            activeRouteCumulative[i - 1] + (Number.isFinite(segmentKm) ? segmentKm * 1000 : 0)
+        );
+    }
+
+    if (progressLayer) {
+        map.removeLayer(progressLayer);
+        progressLayer = null;
+    }
+}
+
+function findNearestRoutePoint(position) {
+    if (!activeRouteCoords.length) return null;
+
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+
+    for (let i = 0; i < activeRouteCoords.length; i++) {
+        const distance = distanceKm(
+            [position.lat, position.lng],
+            activeRouteCoords[i]
+        );
+        if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = i;
+        }
+    }
+    return { index: nearestIndex, distanceKm: nearestDistance };
+}
+
+function updateNavigationProgress(position, gpsHeading = null) {
+    if (!navigating || activeRouteCoords.length < 2 || !position) return;
+
+    const nearest = findNearestRoutePoint(position);
+    if (!nearest) return;
+
+    // GPS noktasındaki en yakın rota noktasına göre ilerleme hesaplanır.
+    const routeMeters = activeRouteCumulative[nearest.index] || 0;
+    lastProgressMeters = Math.max(lastProgressMeters, routeMeters);
+
+    const totalMeters = activeRouteCumulative[activeRouteCumulative.length - 1] || 0;
+    const progress = totalMeters > 0
+        ? Math.min(100, Math.round(lastProgressMeters / totalMeters * 100))
+        : 0;
+    const remainingMeters = Math.max(0, totalMeters - lastProgressMeters);
+
+    // Tamamlanan rotayı ayrı renkle çiz; kalan rota haritada görünür kalır.
+    const completedCoords = activeRouteCoords.slice(0, nearest.index + 1);
+    if (completedCoords.length >= 2) {
+        if (!progressLayer) {
+            progressLayer = L.polyline(completedCoords, {
+                color: "#16845b",
+                weight: 8,
+                opacity: .98,
+                lineCap: "round",
+                lineJoin: "round",
+                interactive: false
+            }).addTo(map);
+        } else {
+            progressLayer.setLatLngs(completedCoords);
+        }
+        progressLayer.bringToFront();
+    }
+
+    // Gerçek GPS heading'i varsa onu kullan; yoksa hareket veya rota yönü.
+    let heading = Number.isFinite(gpsHeading) && gpsHeading >= 0
+        ? gpsHeading
+        : null;
+
+    if (heading === null && lastGpsPoint) {
+        const movedMeters = distanceKm(
+            [lastGpsPoint.lat, lastGpsPoint.lng],
+            [position.lat, position.lng]
+        ) * 1000;
+        if (movedMeters >= 3) {
+            heading = calculateBearing(lastGpsPoint, position);
+        }
+    }
+
+    if (heading === null) {
+        const nextIndex = Math.min(nearest.index + 1, activeRouteCoords.length - 1);
+        const currentCoord = activeRouteCoords[nearest.index];
+        const nextCoord = activeRouteCoords[nextIndex];
+        if (currentCoord && nextCoord && nextIndex !== nearest.index) {
+            heading = calculateBearing(
+                { lat: currentCoord[0], lng: currentCoord[1] },
+                { lat: nextCoord[0], lng: nextCoord[1] }
+            );
+        }
+    }
+
+    if (heading !== null) setUserMarkerHeading(heading);
+    lastGpsPoint = { lat: position.lat, lng: position.lng };
+
+    const distanceText = remainingMeters >= 1000
+        ? `${(remainingMeters / 1000).toFixed(1)} km`
+        : `${Math.round(remainingMeters)} m`;
+
+    $("navSubtitle").textContent =
+        `İlerleme %${progress} · Kalan yaklaşık ${distanceText} · ${$("navSubtitle").dataset.context || ""}`;
+
+    if (progress >= 99) {
+        $("navSubtitle").textContent = "Hedefe çok yaklaştınız. Son konumu kontrol edin.";
+    }
+}
+
+function updateHeadingBeforeNavigation(position, gpsHeading = null) {
+    if (!userMarker || !position) return;
+
+    let heading = Number.isFinite(gpsHeading) && gpsHeading >= 0
+        ? gpsHeading
+        : null;
+
+    if (heading === null && lastGpsPoint) {
+        const movedMeters = distanceKm(
+            [lastGpsPoint.lat, lastGpsPoint.lng],
+            [position.lat, position.lng]
+        ) * 1000;
+        if (movedMeters >= 3) heading = calculateBearing(lastGpsPoint, position);
+    }
+
+    if (heading !== null) setUserMarkerHeading(heading);
+    lastGpsPoint = { lat: position.lat, lng: position.lng };
+}
+
 function startGPS(){
     if(!navigator.geolocation){
         setStatus("Tarayıcınız konum özelliğini desteklemiyor. Haritayı yine de kullanabilirsiniz.");
@@ -1802,13 +2112,29 @@ function startGPS(){
         if(!userMarker){
             userMarker=L.marker(loc,
             {
-                zIndexOffset:1000
+                icon: createUserDirectionIcon(),
+                zIndexOffset:1200,
+                keyboard: false
             }
             ).addTo(map).bindPopup("Şu anki konumunuz");
             map.setView(loc,
             16);
         } 
         else userMarker.setLatLng(loc);
+
+        // Konum oku gerçek GPS yönüne göre döner; rota açıksa ilerleme de güncellenir.
+        if (navigating) {
+            updateNavigationProgress(
+                { lat: latitude, lng: longitude },
+                Number.isFinite(pos.coords.heading) ? pos.coords.heading : null
+            );
+        } else {
+            updateHeadingBeforeNavigation(
+                { lat: latitude, lng: longitude },
+                Number.isFinite(pos.coords.heading) ? pos.coords.heading : null
+            );
+        }
+
         if(accuracy>0){
             if(!accuracyCircle)accuracyCircle=L.circle(loc,
             {
@@ -1961,13 +2287,19 @@ async function chooseTarget(lat, lon, name = "Seçilen nokta") {
 
     clearSelectedTarget({ keepSearch: true, updateList: false });
 
+    // Hedef seçildikten sonra işletme bilgi penceresini ekranda bırakma.
+    map.closePopup();
     $("visibleList").style.display = "none";
     $("searchPanel").classList.add("route-mode");
     $("routeArea").style.display = "block";
-    $("routeCards").textContent = "Alternatif yaya rotaları hesaplanıyor…";
+    $("routeCards").innerHTML = '<div class="route-loading">Alternatif yaya rotaları aranıyor…</div>';
     $("startRoute").disabled = true;
 
-    targetMarker = L.marker([lat, lon]).addTo(map)
+    targetMarker = L.marker([lat, lon], {
+        icon: createDestinationIcon(),
+        zIndexOffset: 900,
+        keyboard: false
+    }).addTo(map)
         .bindPopup(`<b>${escapeHTML(name)}</b>`);
 
     setStatus("Yaya rotaları ve çevresel göstergeler analiz ediliyor…");
@@ -2106,6 +2438,15 @@ function clearSelectedTarget(options = {}) {
     routeResults = [];
     selectedRoute = 0;
 
+    if (progressLayer) {
+        map.removeLayer(progressLayer);
+        progressLayer = null;
+    }
+    activeRouteCoords = [];
+    activeRouteCumulative = [];
+    lastProgressMeters = 0;
+    lastGpsPoint = null;
+
     if (targetMarker) {
         map.removeLayer(targetMarker);
         targetMarker = null;
@@ -2130,10 +2471,6 @@ $("clearTarget").addEventListener("click", () => {
     clearSelectedTarget();
     setStatus("Hedef temizlendi. Yeni bir konum seçebilirsiniz.");
 });
-$("clearTargetText").addEventListener("click", () => {
-    clearSelectedTarget();
-    setStatus("Hedef temizlendi. Yeni bir konum seçebilirsiniz.");
-});
 
 $("startRoute").addEventListener("click", () => {
     const item = routeResults[selectedRoute];
@@ -2145,17 +2482,29 @@ $("startRoute").addEventListener("click", () => {
     });
     routeLayers = routeLayers[selectedRoute] ? [routeLayers[selectedRoute]] : [];
 
+    // Seçilen rota için GPS ilerlemesini takip edecek mesafe dizisini hazırla.
+    prepareActiveRouteProgress(item.coords);
+
     const km = (item.route.distance / 1000).toFixed(2);
     const minutes = Math.max(1, Math.round(item.route.duration / 60));
 
     $("searchPanel").style.display = "none";
     $("visibleList").style.display = "none";
     $("navbar").style.display = "flex";
-    $("navTitle").textContent = `🚶 ${minutes} dk · ${km} km · 🛡 ${item.analysis.score}/100`;
-    $("navSubtitle").textContent = `${item.analysis.open} açık işletme · %${item.analysis.mainPct} ana cadde`;
+    $("navTitle").textContent = `Yaya rotası · ${minutes} dk · ${km} km · Güvenlik ${item.analysis.score}/100`;
+    $("navSubtitle").dataset.context = `${item.analysis.open} açık işletme · %${item.analysis.mainPct} ana cadde`;
+    $("navSubtitle").textContent = `GPS konumu bekleniyor · ${$("navSubtitle").dataset.context}`;
 
     hideStatus();
-    map.fitBounds(routeLayers[0].getBounds(), { padding: [60, 60] });
+
+    // Navigasyon başladığında kullanıcı işaretçisini merkeze al; GPS geldikçe takip et.
+    const position = currentPosition();
+    if (position) {
+        map.setView(position, Math.max(map.getZoom(), 17), { animate: true });
+        updateNavigationProgress(position, null);
+    } else if (routeLayers[0]) {
+        map.fitBounds(routeLayers[0].getBounds(), { padding: [60, 60] });
+    }
 });
 
 $("endNavigation").addEventListener("click", () => {
@@ -2731,6 +3080,7 @@ document.addEventListener("click", event => {
         }
     }
 });
+
 
 
 </script>
